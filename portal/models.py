@@ -294,6 +294,26 @@ class ServiceOrder(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
 
+class SupportCase(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    company = models.ForeignKey(Company, on_delete=models.PROTECT)
+    author = models.ForeignKey(User, on_delete=models.PROTECT)
+    order = models.ForeignKey(ServiceOrder, on_delete=models.PROTECT, null=True, blank=True)
+    category = models.CharField(max_length=20, choices=[(v, v) for v in (
+        'Booking', 'Ticketing', 'Billing', 'Traveler profile', 'Other')])
+    subject = EncryptedTextField(max_length=100)
+    message = EncryptedTextField(max_length=2000)
+    urgent = models.BooleanField(default=False)
+    status = models.CharField(max_length=12, default='open', choices=[
+        ('open', 'Open'), ('review', 'In review'), ('resolved', 'Resolved')])
+    response = EncryptedTextField(blank=True, max_length=2000)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def reference(self):
+        return f'SC-{self.pk.hex[:10].upper()}'
+
+
 class CreditEntry(models.Model):
     wallet = models.ForeignKey(CreditWallet, on_delete=models.PROTECT, related_name='entries')
     actor = models.ForeignKey(User, on_delete=models.PROTECT)

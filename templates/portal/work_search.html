@@ -1,0 +1,20 @@
+<section class="work-kpis" aria-label="Travel services">
+  <a href="{% url 'service_wallet' %}" class="work-kpi"><span data-i18n>Company credits</span><strong>{{ balance|floatformat:2 }}</strong><small data-i18n>Balance &amp; order history →</small></a>
+  <a href="{% url 'service_wallet' %}?status=monthly#orders" class="work-kpi"><span data-i18n>Monthly spend</span><strong>${{ metrics.monthly|default_if_none:0|floatformat:2 }}</strong><small>{% if request.user.role == 'hr' %}Your confirmed orders{% else %}Confirmed orders{% endif %} · {% now 'F Y' %}</small></a>
+  <a href="{% url 'service_wallet' %}?status=live#orders" class="work-kpi"><span data-i18n>Confirmed orders</span><strong>{{ metrics.confirmed }}</strong><small>{% if request.user.role == 'hr' %}Your orders · {% endif %}{{ metrics.pending }} awaiting confirmation</small></a>
+</section>
+<section class="search-desk" id="search" aria-labelledby="search-title">
+  <div class="desk-intro"><div><p class="eyebrow" data-i18n><i></i> TRAVEL SEARCH</p><h1 id="search-title" data-i18n>Where to?</h1></div></div>
+  {% include 'portal/search_tabs.html' %}
+  <div id="search-pane">
+    {% if kind == 'hotel' %}{% include 'portal/stay_search.html' %}{% else %}{% include 'portal/plan_search.html' %}{% endif %}
+  </div>
+  <details id="search-history">
+    <summary data-i18n>Recent searches</summary>
+    <div class="history-controls">
+    {% for item in recent_searches %}<a class="pill" href="{{ item.url }}">{{ item.label }}</a>
+    {% empty %}<p class="fine" data-i18n>Recent searches restore route and dates, not traveler profiles.</p>{% endfor %}
+    {% if recent_searches %}<form method="post" action="{% url 'clear_searches' %}">{% csrf_token %}<input type="hidden" name="kind" value="{{ kind }}"><button class="pill" data-i18n>Clear history</button></form>{% endif %}
+    </div>
+  </details>
+</section>

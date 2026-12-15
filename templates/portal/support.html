@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="work-page-title">
+  <div><p class="eyebrow"><i></i> {% if is_ceo %}SAMA INBOX{% else %}COMPANY WORKSPACE{% endif %}</p><h1 data-i18n>Direct Support</h1></div>
+  <p>{% if is_ceo %}Review cases and reply inside the portal.{% else %}Contact Sama and follow your case here.{% endif %}</p>
+</div>
+{% if form %}
+<section class="work-surface">
+  <div class="work-section-heading"><h3 data-i18n>Support request</h3></div>
+  <form method="post" class="work-form">
+    {% csrf_token %}{{ form.non_field_errors }}
+    <div class="work-form-grid">{% include 'portal/field.html' with field=form.category %}{% if form.order %}{% include 'portal/field.html' with field=form.order %}{% endif %}</div>
+    {% include 'portal/field.html' with field=form.subject %}
+    {% include 'portal/field.html' with field=form.message %}
+    <label>{{ form.urgent }} {{ form.urgent.label }}</label>
+    <p class="work-note">For immediate help, use the emergency number on your booking confirmation. Keep passwords, payment details and passport numbers out of messages.</p>
+    <button class="button primary" data-i18n>Send to Sama</button>
+  </form>
+</section>
+{% endif %}
+<section class="work-surface">
+  <div class="work-section-heading">
+    {% if is_ceo %}<h3>Support inbox</h3><a class="pill" href="{% url 'support' %}">Open cases</a><a class="pill" href="?status=resolved">Resolved</a>
+    {% else %}<h3 data-i18n>My Support Cases</h3>{% endif %}
+  </div>
+  <div class="table-wrap"><table class="corp-table compact-list">
+    <thead><tr><th>Case ID</th><th>Subject &amp; message</th><th>Order</th><th>Priority</th><th>Status</th><th>Last updated</th></tr></thead>
+    <tbody>{% for case in page %}
+      <tr>
+        <td>{{ case.reference }}<small>{{ case.category }}</small>{% if is_ceo %}<small>{{ case.company.name }} · {{ case.author.label }}</small>{% endif %}</td>
+        <td>
+          <details><summary>{{ case.subject }}</summary>
+          <div class="case-message">{{ case.message|linebreaksbr }}</div>
+          {% if case.response %}<strong>Sama reply</strong><div class="case-message">{{ case.response|linebreaksbr }}</div>{% endif %}
+          {% if is_ceo and case.status != 'resolved' %}
+            <form method="post" action="{% url 'support_respond' case.pk %}">
+              {% csrf_token %}
+              <label>Reply<textarea name="response" required maxlength="2000" rows="4">{{ case.response }}</textarea></label>
+              <label>Status<select name="status"><option value="review">In review</option><option value="resolved">Resolved</option></select></label>
+              <button class="pill">Save reply</button>
+            </form>
+          {% endif %}
+          </details>
+        </td>
+        <td data-caption="Order">{% if case.show_order %}<a href="{% url 'service_order' case.order_id %}">{{ case.order.offer.label }}</a>{% else %}—{% endif %}</td>
+        <td data-caption="Priority">{% if case.urgent %}<span class="work-badge warn">Urgent</span>{% else %}Standard{% endif %}</td>
+        <td data-caption="Status"><span class="work-badge">{{ case.get_status_display }}</span></td><td data-caption="Last updated">{{ case.updated_at|date:'d M Y, H:i' }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="6" class="work-empty">No support cases here yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include 'portal/pagination.html' %}
+</section>
+{% endblock %}

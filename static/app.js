@@ -17,10 +17,6 @@ async function postJSON(url, data) {
   if (!response.ok) { const error=new Error(result.error || 'This action could not be completed.');error.data=result;throw error; }
   return result;
 }
-document.querySelector('#menu-toggle')?.addEventListener('click', event => {
-  const open = document.querySelector('#sidebar').classList.toggle('is-open');
-  event.currentTarget.setAttribute('aria-expanded', String(open));
-});
 document.querySelectorAll('[data-confirm]').forEach(button => button.addEventListener('click', event => {
   if (!window.confirm(button.dataset.confirm)) event.preventDefault();
 }));
@@ -372,7 +368,26 @@ document.querySelectorAll('.push-disable').forEach(button=>button.addEventListen
 }));
 if (document.querySelector('[data-unread]')) setInterval(async()=>{
   if (document.hidden) return;
-  try {const response=await fetch('/api/notifications/'); if (response.ok) {const data=await response.json();document.querySelectorAll('[data-unread]').forEach(el=>el.textContent=data.unread);}}catch (_){}
+  try {
+    const response=await fetch('/api/notifications/');
+    if (!response.ok || response.redirected) return;
+    const data=await response.json();
+    document.querySelector('[data-unread]').textContent=data.unread || '';
+    const panel=document.querySelector('#action-alerts');
+    if (!data.latest || panel.contains(document.activeElement)) return;
+    panel.querySelectorAll('[data-alert]').forEach(el=>el.remove());
+    const empty=panel.querySelector('[data-no-alerts]');
+    empty.hidden=!!data.latest.length;
+    for (const note of data.latest) {
+      const link=document.createElement('a'), date=document.createElement('small');
+      link.href=note.url;
+      link.dataset.alert='';
+      link.textContent=note.text;
+      date.textContent=note.date;
+      link.append(date);
+      empty.before(link);
+    }
+  } catch (_) {}
 },60000);
 // Prompts fill the composer; the user chooses when to send.
 document.querySelectorAll('[data-message-prompt]').forEach(button=>button.addEventListener('click',()=>{

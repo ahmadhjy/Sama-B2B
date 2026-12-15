@@ -1,0 +1,36 @@
+<section class="service-panel travel-search" id="service-search">
+    <h2 class="sr-only">{% if kind == 'esim' %}Where do you need data?{% else %}Tell us about your trip{% endif %}</h2>
+    {% if not connected %}<p>This service is temporarily unavailable. Please contact Sama.</p>{% else %}
+    <form method="post" action="{% url 'service_catalog' kind %}" class="service-form" data-service-form="{{ kind }}">
+      {% csrf_token %}{{ form.non_field_errors }}
+      {% if kind == 'esim' %}
+        {{ form.page }}
+        <div class="service-choices">{% include 'portal/field.html' with field=form.bundle_category %}</div>
+        <div class="service-fields">
+          <div data-coverage="country">{% include 'portal/field.html' with field=form.destination %}</div>
+          <div data-coverage="region">{% include 'portal/field.html' with field=form.region_code %}</div>
+          {% include 'portal/field.html' with field=form.sort_by %}
+        </div>
+      {% else %}
+        <div class="service-fields travel-trip-fields">
+          {% include 'portal/field.html' with field=form.destination %}
+          {% include 'portal/field.html' with field=form.residence %}
+          {% include 'portal/field.html' with field=form.start %}
+          {% include 'portal/field.html' with field=form.end %}
+        </div>
+        <div class="travel-party">
+          <div class="service-party-heading">
+            <div><h3>Who’s travelling?</h3><p>We use each traveller’s date of birth to check eligibility and calculate the quote.</p></div>
+            <div><label for="service-count">Travellers</label>
+            <select name="count" id="service-count">{% for n in counts %}<option value="{{ n }}" {% if n == count %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+            <button class="button secondary" formnovalidate name="set_count" value="1" data-count-fallback>Update count</button>
+          </div>
+          <div class="service-party" data-service-party>{% for title, fields in groups %}
+            <fieldset class="service-group"><legend>{{ title }}</legend><div class="service-fields">{% for field in fields %}{% include 'portal/field.html' %}{% endfor %}</div></fieldset>
+          {% endfor %}</div>
+        </div>
+      {% endif %}
+      <div class="service-submit"><button class="button primary">{% if kind == 'esim' %}Find eSIM plans{% else %}Compare insurance quotes{% endif %} <span aria-hidden="true">→</span></button></div>
+    </form>
+    {% endif %}
+  </section>

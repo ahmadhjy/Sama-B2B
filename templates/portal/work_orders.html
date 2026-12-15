@@ -1,0 +1,15 @@
+{% if recent_orders and not offers %}
+<section class="work-surface">
+  <div class="work-section-heading"><h3 data-i18n>Recent orders</h3><a class="pill" href="{% url 'service_wallet' %}#orders" data-i18n>View all →</a></div>
+  <div class="table-wrap"><table class="corp-table compact-list">
+    <thead><tr><th>Service</th><th>Order</th><th>Date</th><th>Credits</th><th>Status</th></tr></thead>
+    <tbody>{% for order in recent_orders %}<tr>
+      <td>{% if order.offer.kind == 'esim' %}eSIM{% else %}{{ order.offer.kind|capfirst }}{% endif %}</td>
+      <td><a href="{% url 'service_order' order.pk %}">{{ order.offer.label }}</a></td>
+      <td data-caption="Order date">{{ order.created_at|date:'d M Y' }}</td><td data-caption="Quoted credits">{{ order.offer.credits|floatformat:2 }}</td>
+      <td>{% include 'portal/order_status.html' %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% if ai_requests_coming_soon %}<p class="assistant-note" data-i18n>Your AI travel assistant is coming soon</p>{% endif %}

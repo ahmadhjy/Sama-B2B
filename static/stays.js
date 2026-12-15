@@ -6,10 +6,11 @@
   const label = form.querySelector('[data-selected-country]');
   const manual = form.querySelector('[data-manual-country]');
   const manualToggle=form.querySelector('[data-manual-toggle]');
+  const t = text => window.SamaLang?.t(text) || text;
   const manualMode=open=>{
     manual.hidden=!open;
     manualToggle.setAttribute('aria-expanded',String(open));
-    manualToggle.textContent=open?'Hide country field':'Choose country manually';
+    manualToggle.textContent=t(open?'Hide country field':'Choose country manually');
   };
   manualToggle.hidden=false;
   manualToggle.addEventListener('click',()=>{manualMode(manual.hidden);if(!manual.hidden)country.focus();});
@@ -84,7 +85,7 @@
   city.addEventListener('blur',()=>{clearTimeout(timer);controller?.abort();setOpen(false);});
   country.addEventListener('change',()=>{choice.value='';label.textContent='';});
   setOpen(false);
-  manualMode(!!country.getAttribute('aria-invalid'));
+  manualMode(!!country.getAttribute('aria-invalid') || !!city.value && !country.value);
   if (city.value && country.value && !country.getAttribute('aria-invalid')) {
     label.textContent=country.selectedOptions[0].textContent;manualMode(false);
   }
@@ -107,8 +108,13 @@
     const activeRooms=[...form.querySelectorAll('[data-service-party] fieldset:not([disabled])')];
     const adults=activeRooms.reduce((n,r)=>n+Number(r.querySelector('[name^=adults_]').value),0);
     const children=activeRooms.reduce((n,r)=>n+r.querySelector('[name^=ages_]').value.split(',').filter(x=>x.trim()).length,0);
-    form.querySelector('[data-guest-summary]').textContent=rooms.value+' room'+(rooms.value==='1'?'':'s')+' · '+(adults+children)+' guests ▾';
+    const total=adults+children;
+    form.querySelector('[data-guest-summary]').textContent=rooms.value+' '+t(rooms.value==='1'?'room':'rooms')+' · '+total+' '+t(total===1?'guest':'guests')+' ▾';
   };
+  window.addEventListener('sama-language', () => {
+    guestSummary();
+    manualMode(!manual.hidden);
+  });
   rooms.addEventListener('change',guestSummary);
   form.querySelector('[data-service-party]').addEventListener('input',guestSummary);guestSummary();
   const done=form.querySelector('[data-guest-done]');done.hidden=false;

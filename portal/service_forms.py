@@ -95,10 +95,14 @@ class InsuranceSearch(Dates):
         super().__init__(*args, **kwargs)
         self.fields['destination'].label='Destination country'
         self.fields['residence'].label='Country of residence'
+        for key in ('destination', 'residence'):
+            self.fields[key].choices = [('', 'Choose a country')] + COUNTRIES
         self.fields['start'].label='Departure date'
+        self.fields['start'].widget.attrs['min'] = timezone.localdate().isoformat()
         self.fields['end'].label='Return date'
         for i in range(count):
             self.fields[f'birth_{i}'] = date_field(label='Date of birth')
+            self.fields[f'birth_{i}'].widget.attrs['max'] = timezone.localdate().isoformat()
 
     def clean(self):
         data = super().clean()

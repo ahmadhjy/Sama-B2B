@@ -21,6 +21,7 @@ from . import hotel_content, hotel_search, providers, service_credits as credits
 from .auth import allow_attempt
 from .models import Company, CreditEntry, ServiceOffer, ServiceOrder
 from .permissions import is_ceo
+from .workspace import search_context, search_preferences, wallet_history
 
 SERVICES = {'hotel':'Hotels', 'esim':'eSIM', 'insurance':'Travel insurance'}
 QUOTE_ERRORS = (providers.ProviderUnavailable, ValidationError, hotel_search.Clarification,
@@ -167,8 +168,10 @@ def catalog(request, kind):
     initial = request.POST.dict() if request.method=='POST' and not submitted else None
     if initial is not None and kind=='hotel':
         initial['stars']=request.POST.getlist('stars')
-    if kind=='hotel' and request.method=='GET':
-        initial={'city':request.GET.get('city','')[:100],'destination':request.GET.get('country','')[:2]}
+    if request.method == 'GET' and not submitted:
+        initial = search_preferences(kind, request.GET)
+        if kind == 'hotel' and request.GET.get('country'):
+            initial['destination'] = request.GET['country'][:2]
     form = form_class(saved_form if saved_form is not None else data, initial=initial, **({'count':count} if kind!='esim' else {'regions':region_choices}))
     offers = [offer_item(offer, json.loads(offer.payload)['row']) for offer in restored] if restored and form.is_valid() else []
     previous_page = next_page = coverage_label = None
@@ -203,6 +206,7 @@ def catalog(request, kind):
                     next_page=params.urlencode()
         except QUOTE_ERRORS as exc:
             form.add_error(None,error_text(exc))
+    desk = search_context(request, kind, form, submitted and connected and form.is_valid())
     groups = []
     if kind=='hotel':
         groups=[(f'Room {i+1}',[form[f'adults_{i}'],form[f'ages_{i}']]) for i in range(count)]
@@ -212,11 +216,11 @@ def catalog(request, kind):
         raw = saved_form or (request.POST if request.method == 'POST' else {})
         picked=next((place for place in HOTEL_DESTINATIONS if place['city']==raw.get('city') and place['country']==raw.get('destination')),None)
         guests=sum(r['adults']+len(r['childrenAges']) for r in form.cleaned_data.get('rooms',[]) if r['adults']) if offers else 0
-        return render(request,'portal/hotel_catalog.html',dict(page_title='Hotels',form=form,groups=groups,
+        return render(request,'portal/hotel_catalog.html',dict(**desk,page_title='Hotels',kind=kind,form=form,groups=groups,
             offers=hotel_cards(request.user, offers),connected=connected,count=count,counts=range(1,11),balance=credits.wallet_balance(request.user.company_id),
-            destinations=HOTEL_DESTINATIONS,picked=picked,guests=guests,
+            destinations=HOTEL_DESTINATIONS,picked=picked,guests=guests,submitted=submitted,
             nights=(form.cleaned_data['end']-form.cleaned_data['start']).days if offers else 0))
-    return render(request,'portal/service_catalog.html',dict(page_title=SERVICES[kind],kind=kind,
+    return render(request,'portal/service_catalog.html',dict(**desk,page_title=SERVICES[kind],kind=kind,
         form=form,groups=groups,offers=offers,connected=connected,count=count,counts=range(1,21),coverage_label=coverage_label,
         previous_page=previous_page,next_page=next_page,
         balance=credits.wallet_balance(request.user.company_id)))
@@ -344,11 +348,21 @@ def checkout(request, offer_id):
         if parts[0]=='traveller':
             groups.setdefault(f'Traveller {int(parts[1])+1}',[]).append(field)
         elif parts[0]=='room':
-            groups.setdefault(f'Room {int(parts[1])+1} Ãƒâ€šÃ‚Â· Guest {int(parts[2])+1}',[]).append(field)
+            groups.setdefault(f'Room {int(parts[1])+1} · Guest {int(parts[2])+1}',[]).append(field)
         elif field.name not in ('accept','test_only'):
             contact.append(field)
-    return render(request,'portal/service_checkout.html',dict(page_title='Review purchase',offer=offer,
-        form=form, contact=contact, checkout_groups=groups.items(), disclosures=disclosures, review_token=review_token, balance=credits.wallet_balance(offer.company_id)))
+    # Show only the fields needed for optional autofill. Never load passport details into the picker.
+    profiles = []
+    if not offer.sandbox:
+        people = request.user.company.users.filter(is_active=True, removed_at__isnull=True)
+        if request.user.role != 'owner':
+            people = people.filter(pk=request.user.pk)
+        profiles = list(people.order_by('first_name', 'last_name', 'pk').values(
+            'first_name', 'last_name', 'email', 'phone'))
+    balance = credits.wallet_balance(offer.company_id)
+    return render(request,'portal/service_checkout.html',dict(page_title='Review purchase',offer=offer,profiles=profiles,
+        form=form, contact=contact, checkout_groups=groups.items(), disclosures=disclosures, review_token=review_token,
+        balance=balance, remaining=balance-offer.credits, shortfall=offer.credits-balance))
 
 
 def authorized_order(user, order_id):
@@ -365,22 +379,21 @@ def authorized_order(user, order_id):
 @login_required
 def wallet(request):
     customer(request.user)
-    orders = ServiceOrder.objects.filter(offer__company_id=request.user.company_id).select_related('offer')
-    if request.user.role!='owner':
-        orders=orders.filter(offer__actor=request.user)
-    entries=CreditEntry.objects.filter(wallet_id=request.user.company_id).select_related('order')
-    if request.user.role!='owner':
-        entries=entries.filter(actor=request.user)
     return render(request,'portal/service_wallet.html',dict(page_title='Company credits',
-        balance=credits.wallet_balance(request.user.company_id),orders=orders.order_by('-created_at')[:80],
-        entries=entries.order_by('-created_at')[:80]))
+        balance=credits.wallet_balance(request.user.company_id), **wallet_history(request, request.user.company)))
+
+
+def order_context(order):
+    activity = CreditEntry.objects.filter(order=order, wallet_id=order.offer.company_id).order_by('created_at')
+    return dict(order=order, summary=json.loads(order.delivery or '{}'), activity=activity,
+                net_credits=-sum(entry.amount for entry in activity),
+                balance=credits.wallet_balance(order.offer.company_id))
 
 
 @login_required
 def order_detail(request, order_id):
     order=authorized_order(request.user,order_id)
-    return render(request,'portal/service_order.html',dict(page_title='Service order',order=order,
-        summary=json.loads(order.delivery or '{}'),balance=credits.wallet_balance(order.offer.company_id)))
+    return render(request,'portal/service_order.html',dict(page_title='Service order', **order_context(order)))
 
 
 @login_required
@@ -477,8 +490,7 @@ def admin_wallet(request, company_id):
         except ValidationError as exc:
             form.add_error(None,exc)
     return render(request,'portal/service_wallet.html',dict(page_title='Company credits',company=company,form=form,
-        balance=credits.wallet_balance(company.pk),entries=CreditEntry.objects.filter(wallet_id=company.pk).select_related('order').order_by('-created_at')[:80],
-        orders=ServiceOrder.objects.filter(offer__company=company).select_related('offer').order_by('-created_at')[:80]))
+        balance=credits.wallet_balance(company.pk), **wallet_history(request, company)))
 
 
 @login_required
@@ -536,8 +548,8 @@ def esim_options(request, order_id, action):
             raise Http404
     except QUOTE_ERRORS as exc:
         messages.error(request,error_text(exc))
-    return render(request,'portal/service_order.html',dict(page_title='eSIM order',order=order,
-        usage=result,topups=offers,balance=credits.wallet_balance(order.offer.company_id)))
+    return render(request,'portal/service_order.html',dict(page_title='eSIM order',
+        usage=result,topups=offers, **order_context(order)))
 
 
 @login_required
@@ -555,7 +567,7 @@ def review_queue(request):
 HOTEL_DESTINATIONS=[
     {'city':'Paris','country':'FR','label':'France','asset':'paris'},
     {'city':'Rome','country':'IT','label':'Italy','asset':'rome'},
-    {'city':'Istanbul','country':'TR','label':'TÃƒÆ’Ã‚Â¼rkiye','asset':'istanbul'},
+    {'city':'Istanbul','country':'TR','label':'Türkiye','asset':'istanbul'},
     {'city':'London','country':'GB','label':'United Kingdom','asset':'london'},
 ]
 

@@ -1,0 +1,37 @@
+{% if connected %}
+  <form method="post" action="{% url 'service_catalog' 'hotel' %}" id="stay-search" class="stay-search service-form" data-service-form="hotel" data-destination-url="{% url 'hotel_destinations' %}">
+    {% csrf_token %}{{ form.city_choice }}{{ form.non_field_errors }}
+    <div class="stay-controls">
+      <div class="stay-destination">
+        <label for="id_city">Destination</label>
+        {{ form.city }}{{ form.city.errors }}
+        <div id="stay-suggestions" class="stay-suggestions" role="listbox" aria-label="Destinations" hidden></div>
+        <span class="stay-selected" data-selected-country></span>
+      </div>
+      {% include 'portal/field.html' with field=form.start %}
+      {% include 'portal/field.html' with field=form.end %}
+      <details class="stay-guests" {% if form.errors and not form.city.errors %}open{% endif %}>
+        <summary><span>Guests &amp; rooms</span><strong data-guest-summary>{{ count }} room{{ count|pluralize }} ▾</strong></summary>
+        <div class="stay-guest-panel">
+          <label for="service-count">Rooms</label>
+          <select name="count" id="service-count">{% for n in counts %}<option value="{{ n }}" {% if n == count %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+          <button class="button secondary" formnovalidate name="set_count" value="1" data-count-fallback>Update rooms</button>
+          <div data-service-party>{% for title, fields in groups %}<fieldset class="service-group"><legend>{{ title }}</legend><div class="service-fields">{% for field in fields %}{% include 'portal/field.html' %}{% endfor %}</div></fieldset>{% endfor %}</div>
+          <button type="button" class="button secondary" data-guest-done hidden>Done</button>
+        </div>
+      </details>
+      <button class="button primary stay-submit">Search hotels <span aria-hidden="true">→</span></button>
+    </div>
+    <div class="stay-secondary">
+      <button class="stay-manual-toggle" type="button" data-manual-toggle aria-controls="stay-country" aria-expanded="false" hidden>Choose country manually</button>
+      <div id="stay-country" data-manual-country>{% include 'portal/field.html' with field=form.destination %}</div>
+      {% include 'portal/field.html' with field=form.nationality %}
+      <details class="service-filters" {% if form.errors %}open{% endif %}>
+        <summary>Hotel preferences <small>Optional</small></summary>
+        <div class="service-fields">{% include 'portal/field.html' with field=form.hotel_name %}{% include 'portal/field.html' with field=form.landmark %}{% include 'portal/field.html' with field=form.radius %}{% include 'portal/field.html' with field=form.board %}{% include 'portal/field.html' with field=form.refundability %}{% include 'portal/field.html' with field=form.sort %}</div>
+        <div class="service-choices">{% include 'portal/field.html' with field=form.stars %}</div>
+      </details>
+    </div>
+  </form>
+  <dialog class="stay-loading" aria-labelledby="stay-loading-title"><div class="stay-loader"></div><h2 id="stay-loading-title">Checking available rooms</h2><p data-loading-place></p><p>We’re checking prices for your dates.</p></dialog>
+  {% else %}<p class="service-notice">Hotel search is temporarily unavailable. Please contact Sama.</p>{% endif %}

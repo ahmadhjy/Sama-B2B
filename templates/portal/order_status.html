@@ -1,0 +1,2 @@
+<span class="work-badge {% if order.status == 'confirmed' %}good{% elif order.status == 'review' or order.status == 'processing' %}warn{% endif %}">{{ order.get_status_display }}</span>
+{% if order.status == 'confirmed' and order.cancellation_requested_at %}<span class="work-badge warn">Cancellation requested</span>{% endif %}

@@ -33,7 +33,7 @@ def travel_profile_fields(form):
         form.fields['nationality'].help_text = 'Select the country that issued your passport.'
 
 class LoginForm(forms.Form):
-    username = forms.CharField(label='Account number or user ID', max_length=150, widget=forms.TextInput(attrs={'autocomplete':'username','autofocus':True}))
+    username = forms.CharField(label='Account number or user ID', max_length=150, widget=forms.TextInput(attrs={'autocomplete':'username'}))
     password = forms.CharField(widget=forms.PasswordInput(attrs={'autocomplete':'current-password'}), strip=False)
 
 class RequestFilters(forms.Form):

@@ -22,6 +22,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST, require_GET
 from . import workflow
+from .workspace import search_preferences, search_url
 from . import providers, service_credits
 from . import concierge
 from . import hotel_search, offer_search, hotel_intake
@@ -47,6 +48,10 @@ def sign_in(request):
         next_url=''
     if request.user.is_authenticated: return redirect(next_url or 'dashboard')
     form=LoginForm(request.POST or None)
+    service = request.POST.get('service')
+    prefill = {}
+    if service in ('hotel', 'esim', 'insurance'):
+        prefill = dict(search_preferences(service, request.POST), service=service)
     if request.method=='POST' and form.is_valid():
         username=form.cleaned_data['username']
         permitted=allow_attempt('login:'+username.lower(),15) and allow_attempt('ip:'+request.META.get('REMOTE_ADDR',''),100)
@@ -58,11 +63,16 @@ def sign_in(request):
                 if user:
                     login(request,user)
                     Audit.objects.create(actor=user,action='login',target=user.username)
+                    if prefill and service_credits.allowed(user):
+                        return redirect(search_url(service, prefill))
                     return redirect(next_url or 'dashboard')
                 form.add_error(None,'The account number or user ID and password do not match.')
             except AccountingUnavailable as exc:
                 form.add_error(None,str(exc))
-    return render(request,'portal/login.html',{'form':form,'next_url':next_url})
+    from .service_forms import COUNTRIES
+    return render(request,'portal/login.html',{'form':form,'next_url':next_url, 'countries': COUNTRIES,
+                  'prompt_login': bool(form.errors or next_url and next_url != '/'), 'prefill': prefill,
+                  'today': timezone.localdate()})
 
 @require_POST
 def sign_out(request):
@@ -70,11 +80,16 @@ def sign_out(request):
     return redirect('login')
 
 @login_required
+@require_GET
 def dashboard(request):
+    if service_credits.allowed(request.user) and (ai_requests_coming_soon(request.user) or 'overview' not in request.GET):
+        if request.GET.get('results'):
+            return redirect(reverse('service_catalog', args=['hotel']) + '?' + request.GET.urlencode())
+        from .service_views import catalog
+        return catalog(request, 'hotel')
     if ai_requests_coming_soon(request.user):
-        if service_credits.allowed(request.user):
-            return render(request, 'portal/company_home.html', {
-                'page_title': 'Home', 'balance': service_credits.wallet_balance(request.user.company_id)})
+        if request.user.role == User.Role.ACCOUNTANT:
+            return finance(request)
         return render(request, 'portal/ai_coming_soon.html', {'page_title': 'Home'})
     qs=visible_requests(request.user)
     counts=dict(qs.values_list('status').annotate(total=Count('pk',distinct=True)))
@@ -925,7 +940,11 @@ def read_notifications(request):
 
 @login_required
 def notification_count(request):
-    return JsonResponse({'unread':request.user.notifications.filter(read_at__isnull=True).count()})
+    unread = request.user.notifications.filter(read_at__isnull=True)
+    return JsonResponse({'unread': unread.count(), 'latest': [
+        {'url': reverse('notification_jump', args=[note.pk]), 'text': note.text,
+         'date': timezone.localtime(note.created_at).strftime('%d %b %Y, %H:%M')} for note in unread[:5]
+    ]})
 
 @login_required
 def request_updates(request,req_id):

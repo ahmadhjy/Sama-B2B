@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="work-page-title">
+  <div><p class="eyebrow" data-i18n><i></i> COMPANY WORKSPACE</p><h1 data-i18n>Employees &amp; Profiles</h1></div>
+  <p>Review travel documents and update employee details.</p>
+</div>
+<section class="work-surface">
+  <div class="work-section-heading">
+    <h3 data-i18n>Employee directory</h3><a class="pill" data-drawer href="{% url 'team_new' %}" data-i18n>+ Add Employee</a>
+  </div>
+  <form method="get" class="work-filters">
+    <label><span data-i18n>Search employees</span><input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Name, login ID or email"></label>
+    <label><span data-i18n>Passport status</span><select name="passport"><option value="">All statuses</option>
+      {% for status in statuses %}<option value="{{ status }}"{% if request.GET.passport == status %} selected{% endif %}>{{ status }}</option>{% endfor %}
+    </select></label>
+    <button class="pill" data-i18n>Apply filters</button><a class="pill" href="{% url 'employees' %}" data-i18n>Clear filters</a>
+  </form>
+  <div class="table-wrap"><table class="corp-table compact-list">
+    <thead><tr><th>Employee name &amp; ID</th><th>Role</th><th>Contact</th><th>Passport status</th><th>Expiry date</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for member in page %}
+      <tr>
+        <td><strong>{{ member.label }}</strong><small>{{ member.username }}{% if not member.is_active %} · Disabled{% endif %}</small></td>
+        <td>{{ member.get_role_display }}{% if member.can_approve %}<small>Approver</small>{% endif %}</td>
+        <td>{{ member.email|default:'—' }}<small>{{ member.phone }}</small></td>
+        <td data-caption="Passport status"><span class="work-badge {% if member.document_status == 'On file' %}good{% else %}warn{% endif %}">{{ member.document_status }}</span></td>
+        <td data-caption="Expiry date">{{ member.passport_expiry|date:'d M Y'|default:'—' }}</td>
+        <td><a class="pill" data-drawer href="{% url 'team_edit' member.pk %}" data-i18n>Edit profile</a></td>
+      </tr>
+    {% empty %}<tr><td colspan="6" class="work-empty" data-i18n>No matching employees.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% include 'portal/pagination.html' %}
+  <p class="work-note">Passport status reflects the uploaded document and expiry date. Expiring soon means six months or less.</p>
+</section>
+{% endblock %}

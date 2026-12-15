@@ -1,17 +1,78 @@
 {% extends 'base.html' %}
+{% load query %}
 {% block content %}
-<div class="page-heading"><div><span class="eyebrow">TRAVEL SERVICES</span><h1>Company credits</h1><p>{% if company %}{{ company.name }} · {% endif %}1 credit equals 1 USD.</p></div></div>
-<section class="card compact"><h2>{{ balance|floatformat:2 }} credits available</h2><p>Sama records deposits after receiving payment outside this portal.</p>
-{% if form %}
-<form method="post" class="form-stack">{% csrf_token %}{{ form.as_p }}<button class="button primary">Record deposit</button></form>
-{% endif %}
+<div class="work-page-title">
+  <div><p class="eyebrow"><i></i> {% if company %}{{ company.name }}{% else %}{{ request.user.company.name }}{% endif %}</p><h1 data-i18n>Company credits</h1></div>
+  {% if form %}<a class="pill" href="{% url 'companies' %}">All companies →</a>
+  {% else %}<a class="pill" href="{% url 'support' %}?category=Billing">Contact Sama about credits</a>{% endif %}
+</div>
+<section class="work-kpis" aria-label="Credit overview">
+  <a class="work-kpi" href="#activity"><span>Available balance</span><strong>{{ balance|floatformat:2 }}</strong><small>1 credit equals 1 USD</small></a>
+  <a class="work-kpi" href="?status=monthly#orders"><span data-i18n>Monthly spend</span><strong>${{ metrics.monthly|default_if_none:0|floatformat:2 }}</strong><small>Confirmed orders · {% now 'F Y' %}</small></a>
+  <a class="work-kpi" href="?status=pending#orders"><span>Awaiting confirmation</span><strong>{{ metrics.pending }}</strong><small>Processing or under review</small></a>
 </section>
-<section class="card compact section-gap"><h2>Service orders</h2>
-<div class="table-wrap"><table><thead><tr><th>Offer</th><th>Credits</th><th>Status</th><th>Date</th></tr></thead><tbody>
-{% for order in orders %}<tr><td><a href="{% url 'service_order' order.pk %}">{{ order.offer.label }}</a>{% if order.offer.sandbox %} · Test{% endif %}</td><td>{{ order.offer.credits|floatformat:2 }}</td><td>{{ order.get_status_display }}{% if order.status == 'confirmed' and order.cancellation_requested_at %}<small>Cancellation requested</small>{% endif %}</td><td>{{ order.created_at|date:'d M Y H:i' }}</td></tr>{% empty %}<tr><td colspan="4">No orders yet.</td></tr>{% endfor %}
-</tbody></table></div></section>
-<section class="card compact section-gap"><h2>Credit activity</h2>
-<div class="table-wrap"><table><thead><tr><th>Activity</th><th>Credits</th><th>Date</th></tr></thead><tbody>
-{% for entry in entries %}<tr><td>{{ entry.get_kind_display }}{% if entry.order %} · <a href="{% url 'service_order' entry.order_id %}">View order</a>{% endif %}{% if company and entry.note %}<small>{{ entry.note }}</small>{% endif %}</td><td>{{ entry.amount|floatformat:2 }}</td><td>{{ entry.created_at|date:'d M Y H:i' }}</td></tr>{% empty %}<tr><td colspan="3">No credit activity yet.</td></tr>{% endfor %}
-</tbody></table></div></section>
+{% if request.user.role == 'hr' %}<p class="work-note">The available balance is shared by your company. Spending, orders and activity below cover your purchases only.</p>{% endif %}
+{% if form %}
+<section class="work-surface">
+  <div class="work-section-heading"><h3>Record deposit</h3></div>
+  <form method="post" class="work-form">{% csrf_token %}{{ form.non_field_errors }}{{ form.deposit_id }}{{ form.deposit_id.errors }}
+    <div class="work-form-grid">{% include 'portal/field.html' with field=form.amount %}{% include 'portal/field.html' with field=form.note %}</div>
+    <p class="work-note">Confirm payment outside the portal before crediting {{ company.name }}.</p>
+    <button class="button primary">Record deposit</button>
+  </form>
+</section>
+{% endif %}
+<section class="work-surface" id="orders">
+  <div class="work-section-heading"><h3>Service orders</h3><span class="work-badge">{{ orders.paginator.count }} order{{ orders.paginator.count|pluralize }}</span></div>
+  <form class="work-filters" method="get" action="#orders">
+    <label>Find an order<input name="q" type="search" maxlength="100" placeholder="Offer, order ID or provider reference" value="{{ q }}"></label>
+    <label>Service<select name="service"><option value="">All services</option>
+      <option value="hotel" {% if request.GET.service == 'hotel' %}selected{% endif %}>Hotels</option>
+      <option value="esim" {% if request.GET.service == 'esim' %}selected{% endif %}>eSIM</option>
+      <option value="insurance" {% if request.GET.service == 'insurance' %}selected{% endif %}>Travel insurance</option>
+    </select></label>
+    <label>Status<select name="status"><option value="">All statuses</option>
+      <option value="monthly" {% if request.GET.status == 'monthly' %}selected{% endif %}>Confirmed purchases this month</option>
+      <option value="live" {% if request.GET.status == 'live' %}selected{% endif %}>All confirmed purchases</option>
+      <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>Awaiting confirmation</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      <option value="cancellation" {% if request.GET.status == 'cancellation' %}selected{% endif %}>Cancellation requested</option>
+    </select></label>
+    <button class="pill" data-i18n>Apply filters</button><a class="pill" href="{{ request.path }}#orders" data-i18n>Clear filters</a>
+  </form>
+  <div class="table-wrap"><table class="corp-table compact-list">
+    <thead><tr><th>Offer &amp; order ID</th><th>Order date</th><th>Price</th><th>Quoted credits</th><th>Status</th><th>Details</th></tr></thead>
+    <tbody>{% for order in orders %}<tr>
+      <td><strong><a href="{% url 'service_order' order.pk %}">{{ order.offer.label }}</a></strong>
+        <small>{{ order.pk|stringformat:'s'|slice:':8'|upper }}{% if order.offer.sandbox %} · Test{% endif %}</small></td>
+      <td data-caption="Order date">{{ order.created_at|date:'d M Y, H:i' }}</td>
+      <td data-caption="Price">{{ order.offer.price|floatformat:2 }} {{ order.offer.currency }}</td>
+      <td data-caption="Quoted credits">{{ order.offer.credits|floatformat:2 }}</td>
+      <td>{% include 'portal/order_status.html' %}</td>
+      <td><a class="pill" href="{% url 'service_order' order.pk %}">View order →</a></td>
+    </tr>{% empty %}<tr><td colspan="6" class="work-empty">{% if q or request.GET.service or request.GET.status %}No orders match these filters.{% else %}No orders yet.{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if orders.has_other_pages %}<nav class="pagination" aria-label="Service order pages">
+    {% if orders.has_previous %}<a href="{% query_url page=orders.previous_page_number %}#orders">← Previous</a>{% endif %}
+    <span>Page {{ orders.number }} of {{ orders.paginator.num_pages }}</span>
+    {% if orders.has_next %}<a href="{% query_url page=orders.next_page_number %}#orders">Next →</a>{% endif %}
+  </nav>{% endif %}
+</section>
+<section class="work-surface" id="activity">
+  <div class="work-section-heading"><h3>Credit activity</h3><small>Most recent first</small></div>
+  <div class="table-wrap"><table class="corp-table compact-list">
+    <thead><tr><th>Activity</th><th>Date</th><th>Order</th><th class="numeric">Credit change</th></tr></thead>
+    <tbody>{% for entry in entries %}<tr>
+      <td><strong>{{ entry.get_kind_display }}</strong>{% if company and entry.note %}<small>{{ entry.note }}</small>{% endif %}</td>
+      <td data-caption="Date">{{ entry.created_at|date:'d M Y, H:i' }}</td>
+      <td>{% if entry.order %}<a href="{% url 'service_order' entry.order_id %}">{{ entry.order.offer.label }} →</a>{% else %}Company deposit{% endif %}</td>
+      <td class="numeric" data-caption="Credit change"><span class="work-badge {% if entry.amount > 0 %}good{% endif %}">{% if entry.amount > 0 %}+{% endif %}{{ entry.amount|floatformat:2 }}</span></td>
+    </tr>{% empty %}<tr><td colspan="4" class="work-empty">No credit activity yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if entries.has_other_pages %}<nav class="pagination" aria-label="Credit activity pages">
+    {% if entries.has_previous %}<a href="{% query_url activity=entries.previous_page_number %}#activity">← Previous</a>{% endif %}
+    <span>Page {{ entries.number }} of {{ entries.paginator.num_pages }}</span>
+    {% if entries.has_next %}<a href="{% query_url activity=entries.next_page_number %}#activity">Next →</a>{% endif %}
+  </nav>{% endif %}
+</section>
 {% endblock %}

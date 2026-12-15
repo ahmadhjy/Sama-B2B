@@ -1,7 +1,11 @@
 from django.urls import path
 from . import views
-from . import client_views, service_views
+from . import client_views, service_views, workspace
 urlpatterns = [
+    path('support/', workspace.support, name='support'),
+    path('support/<uuid:case_id>/', workspace.respond, name='support_respond'),
+    path('employees/', workspace.employees, name='employees'),
+    path('services/recent/clear/', workspace.clear_searches, name='clear_searches'),
     path('services/review/',service_views.review_queue,name='service_review_queue'),
     path('services/credits/',service_views.wallet,name='service_wallet'),
     path('services/offer/<uuid:offer_id>/',service_views.checkout,name='service_checkout'),

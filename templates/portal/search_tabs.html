@@ -1,0 +1,21 @@
+<div class="tabs-rail">
+  <button type="button" class="tab-peek peek-left" aria-label="Previous search tab" hidden>‹</button>
+  <div class="tab-scroll">
+    <nav id="search-tabs" aria-label="Travel search categories">
+    {% for code, title, path in search_tabs %}
+      <a class="search-tab" data-category="{{ code }}"
+         {% if public_search %}href="#search"{% elif code == 'hotel' or code == 'esim' or code == 'insurance' %}href="{% url 'service_catalog' code %}"{% else %}href="#upcoming"{% endif %}
+         {% if kind == code %}aria-current="page"{% endif %}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="{{ path }}"/></svg><span data-i18n>{{ title }}</span>
+      </a>
+    {% endfor %}
+    </nav>
+  </div>
+  <button type="button" class="tab-peek peek-right" aria-label="More search tabs" hidden>›</button>
+</div>
+<div id="upcoming" class="coming-panel" hidden>
+  <b data-coming-label></b> · <span data-i18n>Coming soon</span>
+  <p data-i18n>Online search for this service is not available yet.</p>
+  {% if public_search %}<a class="pill" href="#sign-in" data-login data-i18n>Open workspace</a>
+  {% else %}<a class="pill" href="{% url 'support' %}" data-i18n>Direct Support</a>{% endif %}
+</div>

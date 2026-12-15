@@ -6,21 +6,37 @@
 <div class="service-page">
 <div class="page-heading"><div>{% if offer.kind == 'hotel' and offer.search_group %}<a class="back-link" href="{% url 'hotel_terms' offer.pk %}">← Back to rate &amp; conditions</a>{% else %}<a class="back-link" href="{% url 'service_catalog' offer.kind %}">← Back to search</a>{% endif %}<h1>{{ offer.label }}</h1><p>Review the cost and fulfilment details before confirming.</p></div></div>
 <div class="service-checkout-grid"><aside class="service-panel service-summary"><h2>Order summary</h2>
-<p><strong>{{ offer.price|floatformat:2 }} {{ offer.currency }}</strong> · {{ offer.credits|floatformat:2 }} credits · {{ balance|floatformat:2 }} credits available</p>
+<dl class="price-breakdown">
+  <dt>Provider price</dt><dd>{{ offer.price|floatformat:2 }} {{ offer.currency }}</dd>
+  <dt>Company credits</dt><dd>{{ balance|floatformat:2 }}</dd>
+  <dt>Credits required</dt><dd>{{ offer.credits|floatformat:2 }}</dd>
+  {% if remaining >= 0 %}<dt>Balance after purchase</dt><dd>{{ remaining|floatformat:2 }}</dd>{% endif %}
+</dl>
+{% if shortfall > 0 and not offer.sandbox %}
+<p class="alert">You need {{ shortfall|floatformat:2 }} more credits to complete this purchase. Sama can add credits after receiving your payment.</p>
+<a class="button secondary" href="{% url 'support' %}?category=Billing">Contact Sama about credits</a>
+{% endif %}
 {% if offer.sandbox %}<p class="alert">This creates a test policy with no valid cover. Use fictional details. Your credit balance is not charged.</p>{% endif %}
 {% include 'portal/hotel_disclosures.html' %}
 </aside><section class="service-panel service-checkout-form"><form method="post" class="service-form section-gap">{% csrf_token %}
   {% if review_token %}<input type="hidden" name="review_token" value="{{ review_token }}">{% endif %}
   {{ form.non_field_errors }}
   <h2>Contact and booking details</h2>
+  {% if profiles %}
+    {{ profiles|json_script:'profile-options' }}
+    <div class="saved-person" data-person="contact" hidden></div>
+  {% endif %}
   <div class="service-fields">{% for field in contact %}{% include 'portal/field.html' %}{% endfor %}</div>
   {% for title, fields in checkout_groups %}<fieldset class="service-group"><legend>{{ title }}</legend>
+  {% if profiles %}<div class="saved-person" data-person="guest" hidden></div>{% endif %}
   <div class="service-fields">{% for field in fields %}{% include 'portal/field.html' %}{% endfor %}</div></fieldset>{% endfor %}
+  {% if shortfall <= 0 or offer.sandbox %}
   <div class="service-confirm">
   {% if form.test_only %}<label>{{ form.test_only }} {{ form.test_only.label }}</label>{{ form.test_only.errors }}{% endif %}
   <label>{{ form.accept }} {{ form.accept.label }}</label>{{ form.accept.errors }}
   </div>
   <button class="button primary">{% if offer.sandbox %}Issue test policy{% else %}Confirm and spend {{ offer.credits|floatformat:2 }} credits{% endif %}</button>
+  {% else %}<a class="button secondary" href="{% url 'service_checkout' offer.pk %}">Check balance again</a>{% endif %}
 </form>
 </section></div>
 </div>

@@ -1,0 +1,207 @@
+/* Use the same palette and type scale for existing Django views and live supplier content. */
+.has-workspace{
+  --navy:var(--aqua);--navy-deep:var(--ink);--blue:var(--aqua);--sky:var(--work-alt);--white:var(--work-surface);
+  --green:var(--work-positive);--amber:var(--work-warning);--bg:var(--base);--shadow:none;
+  --danger:#ffb1af;--danger-bg:#74262559;--action:#d1f7ef;--on-action:#0a2524;
+  font:1rem ui-sans-serif,system-ui,sans-serif;background:var(--base);color:var(--ink);
+}
+[data-theme=light] .has-workspace{--danger:#9c3030;--danger-bg:#ffeded}
+.work-navigation{display:flex;align-items:center;position:relative;gap:.45rem}
+.work-navigation #work-tabs{flex:1;min-width:0;scrollbar-width:none}
+.sections-wrap .theme-toggle{width:34px;height:34px;min-height:34px;border:0;background:var(--work-alt)}
+.sections-wrap .menu-panel{inset-block-start:calc(100% + 4px);max-height:calc(100dvh - 130px)}
+.sections-wrap a[aria-current]{color:var(--aqua);border-color:var(--aqua)}
+#work-tabs.faded-right{mask-image:linear-gradient(to left,transparent,#000 26px)}
+#work-tabs.faded-left{mask-image:linear-gradient(to right,transparent,#000 26px)}
+#work-tabs.faded-left.faded-right{mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+.has-workspace>main.shell{padding:1rem 0 3rem;margin:0 auto;min-height:74vh;font-size:.92rem;line-height:1.5;overflow-wrap:anywhere}
+.has-workspace main :is(section,div,form,article,aside){min-width:0}
+.has-workspace :is(h1,.work-drawer h2,.page-heading h1,.property-heading h1){font:400 clamp(1.85rem,3.4vw,2.52rem)/1.09 var(--serif);color:var(--ink);letter-spacing:-.05em;margin:0}
+.has-workspace .desk-intro h1{font-size:clamp(1.75rem,3vw,2.4rem)}
+.has-workspace :is(h2,h3,h4){color:var(--ink)}
+.has-workspace h2{font-size:1.12rem}
+.has-workspace .eyebrow{color:var(--aqua);font-size:.74rem;display:flex;align-items:center;margin-bottom:.38rem}
+.has-workspace .page-heading{margin:1.35rem 0 .95rem;align-items:flex-end}
+.has-workspace .page-heading p{margin-top:.55rem;color:var(--muted);font-size:.86rem}
+.has-workspace .work-kpi{color:var(--ink);line-height:1.36}
+.work-kpi:hover,.service-offer:hover,.stay-result:hover{border-color:var(--aqua)}
+.has-workspace .work-kpi span{font-weight:400}
+.has-workspace .work-kpi strong{overflow-wrap:anywhere}
+.has-workspace .work-context-top{margin-bottom:.6rem}
+.has-workspace :is(.card,.stat-card,.service-panel,.service-offer,.stay-result,.stay-trip,.property-section,.property-trip,.workflow-card,.quote-card,.company-card,.file-card,.stay-guest-panel,.stay-suggestions,.stay-loading){background:var(--work-surface);color:var(--ink);border-color:var(--line);border-radius:16px}
+.has-workspace :is(.stats-grid,.dashboard-columns){gap:.7rem;margin-bottom:1rem}
+.has-workspace .stat-card{padding:.9rem}
+.has-workspace .stat-card>strong,.has-workspace .stat-card>strong.money{font-size:clamp(1.15rem,2vw,1.4rem);letter-spacing:normal;margin:3px 0}
+.has-workspace .stat-card>small,.has-workspace .stat-card .small{color:var(--muted);font-size:.77rem;margin-bottom:0}
+.has-workspace .stat-icon{color:var(--aqua);background:var(--work-alt);inset-inline-end:12px;top:12px}
+.has-workspace :is(.compact,.card-heading,.filter-bar,.approval-row,.request-row,.notification-row){border-color:var(--line);padding:1rem}
+.has-workspace .form-card{padding:clamp(16px,2vw,30px)}
+.has-workspace .filter-bar{flex-wrap:wrap;gap:.65rem}
+.has-workspace :is(.card-heading p,.field-help,.muted,.work-note,.request-row-main small,.request-row-end small,.notification-row small,.small,td small,.property-room-details,.property-photo-credit,.property-copy,.service-offer-price span,.stay-result dl,.property-trip dt,.property-location,.stay-results-heading p,.stay-section-heading p,.stay-attribution,.property-rate-price,.property-section-heading span,.stay-selected,.stay-suggestion span,.service-filters summary small,.service-party-heading p,.service-results-heading span){color:var(--muted);font-size:.82rem}
+.has-workspace .property-copy{font-size:.95rem}
+.has-workspace :is(.property-location a,.stay-result h3 a,.property-terms summary,.stay-manual-toggle,.service-filters summary,.property-sections a,.text-link,.tab-nav a.active,.property-room-details summary,.card a:not(.button),td a:not(.pill)){color:var(--aqua)}
+.has-workspace :is(.request-row:hover,.approval-row:hover,.notification-row:hover,.notification-row.unread,.privacy-note,.inline-notice,.totals,.service-group,.property-sections,.service-confirm,.service-offer-price,.stay-suggestion:hover,.stay-suggestion[aria-selected=true],.profile-section .privacy-note,.travel-plan-top .service-art,.service-insurance .travel-plan-top .service-art,.quote-total,.route-icon,.empty-symbol,.avatar,.tab-nav .active,.alert,.message.system,.file-card:hover){background:var(--work-alt);color:var(--ink);border-color:var(--line)}
+.has-workspace :is(.button,.button.primary,.button.secondary,.button.white){display:inline-flex;justify-content:center;align-items:center;border-radius:100px;padding:.6rem 1rem;min-height:40px;font-size:.87rem;font-weight:650;line-height:1.3;text-align:center;white-space:normal;height:auto;max-width:100%;box-shadow:none;gap:7px}
+.has-workspace :is(.button.primary,.stay-price .button,.property-primary.button.primary,.stay-controls .stay-submit){background:var(--action);border:1px solid #91d5cc;color:var(--on-action)}
+.has-workspace :is(.button.secondary,.button.white){background:var(--work-alt);color:var(--ink);border-color:var(--line)}
+.has-workspace .button:hover{border-color:var(--aqua);filter:brightness(1.04)}
+.has-workspace :is(.button-row,.form-actions){flex-wrap:wrap}
+.has-workspace :is(.button.danger-outline,.alert.error,.badge.cancelled,.badge.rejected,.badge.expired){background:var(--danger-bg);color:var(--danger);border-color:var(--danger)}
+.has-workspace :is(.errorlist,.required){color:var(--danger)}
+.has-workspace :is(.badge,.property-tags li,.property-amenities li){color:var(--ink);background:var(--work-alt);border:1px solid var(--line);border-radius:15px;font-size:.77rem}
+.has-workspace :is(.badge.confirmed,.badge.approved,.badge.closed,.alert.success){background:var(--work-positive-bg);color:var(--work-positive)}
+.has-workspace :is(.alert.warning,.badge.pending,.badge.awaiting_client,.badge.awaiting_approval,.service-notice,.stay-stars,.service-summary .alert){background:var(--work-warning-bg);color:var(--work-warning)}
+.has-workspace :is(.profile-section,.tab-nav,.service-filters,.travel-party,.service-offer dl div,.property-rate,.property-terms details,.stay-price,.form-actions){border-color:var(--line)}
+.has-workspace .tab-nav{display:flex;gap:.4rem;overflow:auto}
+.has-workspace .tab-nav a{padding:.6rem .85rem;color:var(--muted);border-radius:10px}
+.has-workspace :is(.table-wrap,table){max-width:100%}
+.has-workspace table{font-size:.84rem;text-align:start}
+.has-workspace :is(th,td){padding:.65rem .82rem;border-color:var(--line);font-size:.84rem;color:var(--ink);text-align:start;overflow-wrap:normal}
+.has-workspace th{background:var(--work-alt);font-size:.8rem;color:var(--muted);letter-spacing:normal;text-transform:none}
+.has-workspace .numeric{text-align:end;font-variant-numeric:tabular-nums}
+.has-workspace tr:hover td{background:var(--work-alt)}
+.has-workspace :is(.work-filters,.work-form) label,.has-workspace .field label,.has-workspace .service-group legend,.has-workspace .stay-controls label,.has-workspace .stay-guests summary span{font-size:.88rem;line-height:1.4;font-weight:450;color:var(--ink);margin-bottom:6px}
+.has-workspace .work-filters label{display:grid;gap:4px;margin:0;min-width:0;max-width:100%}
+.has-workspace :is(main,dialog) input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),
+.has-workspace :is(main,dialog) :is(textarea,select,.stay-guests summary strong),.has-workspace .service-form .field-control :is(input:not([type=checkbox],[type=radio]),select),.has-workspace .stay-controls #id_city{
+  color:var(--ink);background:var(--work-field);border:1px solid color-mix(in srgb,var(--muted) 37%,transparent);border-radius:12px;
+  font:400 .96rem/1.35 system-ui,sans-serif;padding:9px 11px;min-width:0;max-width:100%;min-height:44px
+}
+.has-workspace .field-control input:is([type=radio],[type=checkbox]),.has-workspace #profile-modal input[type=checkbox]{width:auto;min-height:0;margin:0;accent-color:var(--aqua)}
+.has-workspace input::placeholder,.has-workspace textarea::placeholder{color:var(--muted);opacity:.77;font-size:.88rem}
+.has-workspace :is(input,textarea,select):focus{outline:2px solid var(--aqua);outline-offset:1px}
+.has-workspace .work-form{display:grid;align-items:start;padding:1rem;gap:.7rem}
+.has-workspace .work-form .field label,.has-workspace .work-drawer .field:not(.checkbox-field) label{display:block}
+.has-workspace .work-form .field .required{position:absolute;clip-path:inset(100%)}
+.has-workspace .work-form .field:has(:required) label:after{content:" *";color:var(--danger)}
+.has-workspace .profile-section legend{color:var(--ink)}
+.has-workspace .work-filters label:first-child{flex:1 1 260px;max-width:440px}
+.has-workspace .work-filters .pill{min-height:44px;padding-inline:1.1rem;font-size:.85rem}
+.has-workspace .work-form .button{justify-self:start}
+.has-workspace .work-form textarea{resize:vertical}
+.has-workspace .work-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.has-workspace .work-form-grid .field-control select{width:100%}
+.has-workspace .work-filters label>select{width:100%}
+.has-workspace .work-note{padding:.8rem 1rem;margin:0}
+.has-workspace .work-form .work-note{padding:0}
+.has-workspace .access-rules{padding:1rem}
+.has-workspace .access-rules summary{font-weight:600;color:var(--ink);cursor:pointer}
+.has-workspace .access-rules dl{display:grid;gap:.7rem 1rem;grid-template-columns:auto 1fr;margin-bottom:0}
+.has-workspace .access-rules dd{margin:0;color:var(--muted)}
+.has-workspace .access-rules dt{font-weight:600}
+.has-workspace .price-breakdown{display:grid;grid-template-columns:1fr auto;gap:.7rem;margin-block:1rem}
+.has-workspace .price-breakdown dd{margin:0;text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
+.has-workspace .price-breakdown dt{color:var(--muted)}
+.has-workspace .service-summary .button{margin-top:.5rem}
+.has-workspace .order-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:1rem;padding-block:1rem;border-block:1px solid var(--line);margin-block:1rem}
+.has-workspace .order-facts dt,.has-workspace .order-movement>span:not(.work-badge){font-size:.82rem;color:var(--muted)}
+.has-workspace .order-facts dd{margin:.3rem 0;font-weight:600}
+.has-workspace .order-movement{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.9rem}
+.has-workspace .order-movement+.order-movement{border-top:1px solid var(--line)}
+.has-workspace .order-movement .work-badge{margin-inline-start:auto}
+.has-workspace .order-summary .button-row{gap:.6rem}
+.has-workspace .order-summary .button-row form{margin:0}
+.has-workspace .work-surface .pagination{margin:0;padding:1rem}
+.has-workspace .corp-table td{overflow-wrap:anywhere}
+.has-workspace .corp-table td:first-child{min-width:9rem}
+.work-form .field,.work-drawer .field{margin:0}
+.work-drawer-head{position:sticky;top:0;background:var(--work-surface);z-index:1}
+.work-drawer #profile-body{padding:1rem 1.3rem}
+.work-drawer #profile-body form{display:grid;gap:14px}
+.work-drawer .form-actions{position:sticky;bottom:0;background:var(--work-surface);padding:1rem 0}
+.work-drawer #profile-body select.date-part{width:31%;margin-inline-end:1%}
+.case-message{white-space:normal;overflow-wrap:anywhere;max-width:32rem;margin-block:.75rem}
+.has-workspace .service-page{max-width:none;--travel-muted:var(--muted);--travel-line:var(--line);--stay-blue:var(--ink);--stay-green:var(--aqua);--stay-line:var(--line);--stay-soft:var(--work-alt)}
+.has-workspace .search-desk{border-color:var(--line);box-shadow:0 20px 55px var(--work-shadow);margin-bottom:22px}
+.has-workspace :is(.stay-search,.travel-search){margin:0;padding:0;box-shadow:none;background:none;border:0}
+.has-workspace .service-choices .field-control label{color:var(--ink);background:var(--work-alt);border-color:var(--line);border-radius:50px;margin:0}
+.has-workspace .service-choices .field-control label:has(:checked){background:var(--work-positive-bg);border-color:var(--aqua);color:var(--work-positive)}
+.has-workspace .service-choices .field-control>div{gap:6px}
+.has-workspace .stay-controls .stay-submit{margin-top:26px;min-height:44px}
+.has-workspace .stay-secondary{gap:.8rem;margin-top:.9rem}
+.has-workspace .stay-secondary .service-filters{margin:0;align-self:end;padding-bottom:10px}
+.has-workspace .stay-guests summary strong{font-size:.9rem}
+.has-workspace .stay-guests summary{padding:0;line-height:1.5}
+.has-workspace .saved-person{margin-bottom:1rem}
+.has-workspace .saved-person select{max-width:100%}
+.has-workspace .service-offer-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.has-workspace .service-offer:only-child{max-width:540px}
+.has-workspace .stay-suggestions,.has-workspace .stay-guest-panel{box-shadow:0 14px 45px var(--work-shadow)}
+.has-workspace .stay-guest-panel{inset-inline-start:auto;inset-inline-end:0}
+.has-workspace .stay-suggestions{inset-inline-start:0;inset-inline-end:auto}
+.has-workspace .stay-suggestion[aria-selected=true]{outline:1px solid var(--aqua)}
+.has-workspace .history-controls{align-items:center;margin-block:.6rem}
+.has-workspace .history-controls .pill{font-size:.81rem;min-height:35px;padding:.4rem .8rem}
+.has-workspace :is(.stay-result-photo,.property-gallery a,.property-room-photos a){background:var(--work-alt);color:var(--muted)}
+.has-workspace :is(.property-total,.property-rate-price strong,.service-offer-price strong,.stay-price strong){color:var(--ink);font-variant-numeric:tabular-nums}
+.has-workspace .service-results-heading{flex-wrap:wrap;margin-bottom:10px}
+.has-workspace .service-results-heading h2{margin:0}
+.has-workspace :is(.stay-section-heading h2,.stay-results-heading h2,.service-results-heading h2,.property-section h2){font:400 1.85rem/1.12 var(--serif);letter-spacing:-.035em}
+.has-workspace .travel-plan-top{color:var(--muted)}
+.has-workspace .service-offer .service-art{color:var(--aqua)}
+.has-workspace .service-offer-grid{gap:14px}
+.has-workspace .service-offer h3{font-size:1.11rem;line-height:1.32}
+.has-workspace .service-offer dl dd{text-align:end}
+.has-workspace .stay-places a{color:white}
+.has-workspace .stay-nav{margin-bottom:1rem}
+.has-workspace .stay-nav a{font-size:.9rem;color:var(--muted);padding:.4rem .6rem}
+.has-workspace .stay-nav a[aria-current]{border-color:var(--aqua);color:var(--ink)}
+.has-workspace #search-history{padding-top:.6rem;margin-top:.8rem}
+.has-workspace #search-history summary{font-size:.87rem;color:var(--muted)}
+.assistant-note{font-size:.82rem;color:var(--muted);margin:1.4rem 0}
+.has-workspace main [id]{scroll-margin-top:140px}
+.has-workspace .search-desk:has(.stay-guests[open],.stay-suggestions:not([hidden])){position:relative;z-index:3}
+.has-workspace .work-surface{margin-block:1.3rem}
+@media(min-width:1000px){
+  .has-workspace [data-service-form=esim]{display:grid;grid-template-columns:auto 1fr auto;gap:1.2rem;align-items:end}
+  .has-workspace [data-service-form=esim] :is(.service-choices,.service-submit){margin:0}
+  .has-workspace [data-service-form=esim] .errorlist{grid-column:1/-1}
+  .has-workspace [data-service-form=esim] .button{min-height:44px}
+  .has-workspace .stay-secondary{display:flex;flex-direction:row-reverse}
+  .has-workspace .stay-secondary .service-filters{margin-inline-end:auto}
+}
+@media(max-width:1100px){.has-workspace .stay-guest-panel{inset-inline-start:0;inset-inline-end:auto}}
+@media(max-width:760px){
+  .has-workspace .compact-list{min-width:0;display:block}
+  .has-workspace .compact-list thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  .has-workspace .compact-list tbody{display:block}
+  .has-workspace .compact-list tr{display:grid;padding:.85rem;gap:.45rem;border-bottom:1px solid var(--line)}
+  .has-workspace .compact-list td{display:block;padding:0;border:none;min-width:0;overflow-wrap:anywhere;white-space:normal}
+  .has-workspace .compact-list td>*{min-width:0}
+  .has-workspace .compact-list td[data-caption]{display:flex;justify-content:space-between;gap:12px}
+  .has-workspace .compact-list td[data-caption]:before{content:attr(data-caption);color:var(--muted)}
+  .has-workspace .compact-list tr:last-child{border:none}
+  .has-workspace .compact-list td .pill{margin-block:.12rem}
+  .has-workspace .order-summary .button-row>*{width:100%}
+  .has-workspace .order-summary .button-row .button{width:100%}
+  .has-workspace .work-kpis{gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .has-workspace .work-kpi{align-content:start;padding:.65rem;gap:.36rem}
+  .has-workspace .work-kpi span{font-size:.74rem;line-height:1.25}
+  .has-workspace .work-kpi small{display:none}
+  .has-workspace .work-kpi strong{font-size:1rem}
+  .has-workspace .stay-controls .stay-submit{margin-top:0}
+  .has-workspace .stay-secondary .service-filters{padding-bottom:0}
+  .has-workspace .stay-secondary .field{width:100%}
+  .has-workspace .stay-secondary>div{min-width:0;max-width:100%;width:100%}
+  .has-workspace .stay-guest-panel{width:100%;max-width:none}
+  .has-workspace .stay-suggestions{width:100%}
+  .has-workspace .stay-nav{gap:.35rem}
+  .has-workspace .stay-nav a{font-size:.8rem}
+  .has-workspace .stay-credits{margin:0}
+  .has-workspace .work-context-top>span+span{display:none}
+  .has-workspace .work-context-top{margin-bottom:6px}
+  .has-workspace .search-desk{padding:15px}
+  .has-workspace .page-heading{align-items:flex-start}
+  .has-workspace .filter-bar>:not(.sr-only){width:100%;max-width:none}
+  .has-workspace .work-form-grid{grid-template-columns:1fr}
+  .has-workspace .access-rules dl{grid-template-columns:1fr;gap:.35rem}
+  .has-workspace .access-rules dd{margin-bottom:.65rem}
+  .has-workspace .work-filters label{width:100%}
+  .has-workspace .stats-grid.three{grid-template-columns:1fr}
+}
+@media(max-width:430px){
+  .has-workspace .stay-controls{grid-template-columns:minmax(0,1fr)}
+  .has-workspace .stay-guests,.has-workspace .stay-destination,.has-workspace .stay-controls .stay-submit{grid-column:1}
+  .has-workspace .work-kpi{padding:.5rem}
+  .has-workspace .work-kpi span{min-height:2.6em}
+}
