@@ -12,7 +12,7 @@
     manualToggle.setAttribute('aria-expanded',String(open));
     manualToggle.textContent=t(open?'Hide country field':'Choose country manually');
   };
-  manualToggle.hidden=false;
+  country.required=false;
   manualToggle.addEventListener('click',()=>{manualMode(manual.hidden);if(!manual.hidden)country.focus();});
   let timer, controller, options = [], active = -1;
   city.setAttribute('role','combobox');
@@ -33,7 +33,7 @@
   function selected(place) {
     clearTimeout(timer);controller?.abort();
     city.value=place.city;country.value=place.country;choice.value=place.choice || '';
-    label.textContent=place.label;manualMode(false);
+    label.textContent=place.label;manualMode(false);manualToggle.hidden=true;
     city.setCustomValidity('');setOpen(false);
   }
   function render(places) {
@@ -47,22 +47,41 @@
     }
     setOpen(true);
   }
-  async function search(query) {
+  function resolveCity(query,places) {
+    const matches=places.filter(p=>p.city.trim().toLowerCase()===query.toLowerCase());
+    if (matches.length!==1) return false;
+    selected(matches[0]);
+    return true;
+  }
+  async function search(query, settle=false) {
     const current=new AbortController();controller=current;
     try {
       const response=await fetch(form.dataset.destinationUrl+'?'+new URLSearchParams({q:query}),{signal:current.signal});
       const data=await response.json();
       if (current.signal.aborted || city.value.trim()!==query) return;
+      if ((settle || document.activeElement!==city) && resolveCity(query,data.places||[])) return true;
+      manualToggle.hidden=!!data.places?.length;
+      if (settle && data.places?.length) {
+        city.focus();
+        render(data.places);
+        return;
+      }
+      if (settle || document.activeElement!==city) return;
       if (!response.ok) status(data.error || 'Suggestions unavailable. Enter a city and country.');
       else if (!data.places.length) status('No matches. Try another spelling or enter a city and country.');
       else render(data.places);
     } catch (error) {
-      if (!current.signal.aborted) status('Suggestions unavailable. Enter a city and country.');
+      if (!current.signal.aborted) {
+        manualToggle.hidden=false;
+        if (document.activeElement===city) status('Suggestions unavailable. Enter a city and country.');
+      }
     }
   }
   city.addEventListener('input',()=>{
     clearTimeout(timer);controller?.abort();
     choice.value='';country.value='';label.textContent='';
+    options=[];active=-1;manualMode(false);manualToggle.hidden=true;
+    city.setCustomValidity('');
     const query=city.value.trim();
     if (query.length<2) return setOpen(false);
     status('Finding destinations…');timer=setTimeout(()=>search(query),275);
@@ -73,6 +92,7 @@
     if (e.key==='Enter') {
       e.preventDefault();
       if (active>=0) selected(options[active]);
+      else resolveCity(city.value.trim(),options);
       return;
     }
     if (!options.length || !['ArrowDown','ArrowUp'].includes(e.key)) return;
@@ -82,10 +102,15 @@
     city.setAttribute('aria-activedescendant',popup.children[active].id);
     popup.children[active].scrollIntoView({block:'nearest'});
   });
-  city.addEventListener('blur',()=>{clearTimeout(timer);controller?.abort();setOpen(false);});
-  country.addEventListener('change',()=>{choice.value='';label.textContent='';});
+  city.addEventListener('blur',()=>{
+    setOpen(false);
+    if (!country.value) resolveCity(city.value.trim(),options);
+  });
+  country.addEventListener('change',()=>{clearTimeout(timer);controller?.abort();choice.value='';label.textContent='';});
   setOpen(false);
-  manualMode(!!country.getAttribute('aria-invalid') || !!city.value && !country.value);
+  manualMode(!!country.getAttribute('aria-invalid'));
+  manualToggle.hidden=manual.hidden;
+  if(city.value && !country.value && manual.hidden) search(city.value.trim(),true);
   if (city.value && country.value && !country.getAttribute('aria-invalid')) {
     label.textContent=country.selectedOptions[0].textContent;manualMode(false);
   }
@@ -127,7 +152,17 @@
   const loading=document.querySelector('.stay-loading');
   form.addEventListener('submit',e=>{
     if (e.submitter?.name==='set_count') return;
-    if (!country.value) {e.preventDefault();manualMode(true);country.reportValidity();return;}
+    if (!country.value) {
+      e.preventDefault();
+      clearTimeout(timer);controller?.abort();
+      const query=city.value.trim();
+      search(query,true).then(resolved=>{
+        if (resolved && country.value && choice.value) form.requestSubmit();
+        else if (query!==city.value.trim() || country.value || !manual.hidden || !popup.hidden || controller?.signal.aborted) return;
+        else {manualToggle.hidden=false;manualMode(true);country.focus();}
+      });
+      return;
+    }
     loading.querySelector('[data-loading-place]').textContent=city.value+(label.textContent?', '+label.textContent:'');
     if (!loading.open) loading.showModal();
   });
@@ -136,5 +171,4 @@
     const unavailable=()=>img.hidden=true;
     img.addEventListener('error',unavailable);if(img.complete&&!img.naturalWidth)unavailable();
   }
-  document.querySelector('#stay-results')?.scrollIntoView({block:'start'});
 })();

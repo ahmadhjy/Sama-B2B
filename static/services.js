@@ -12,10 +12,18 @@
   coverage.forEach(input => input.addEventListener('change', showCoverage));
   showCoverage();
 
-  const results = document.querySelector('#service-results');
-  if (results && matchMedia('(max-width: 760px)').matches && !location.hash) {
-    results.focus({preventScroll:true});
-    results.scrollIntoView();
+  const results = document.querySelector('#service-results, #stay-results');
+  if (results && (!location.hash || location.hash === '#' + results.id)) {
+    window.addEventListener('pageshow', event => {
+      if (event.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+      requestAnimationFrame(() => {
+        const header = document.querySelector('.masthead');
+        const offset = header && getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+        results.style.minHeight = 'calc(100dvh - ' + (offset + 16) + 'px)';
+        results.focus({preventScroll:true});
+        window.scrollTo({top:window.scrollY + results.getBoundingClientRect().top - offset - 16, behavior:'instant'});
+      });
+    });
   }
 
   const party = form.querySelector('[data-service-party]');
