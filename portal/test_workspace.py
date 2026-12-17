@@ -37,25 +37,21 @@ class WorkspaceTests(TestCase):
             payload='{"row": {}, "search": {"births": ["1992-01-22"]}}')
 
     @patch('portal.service_views.search_rows')
-    def test_public_handoff_only_prefills_after_authentication(self, search):
-        login = reverse('login')
-        page = self.client.get(login)
-        self.assertContains(page, 'Open workspace')
-        self.assertNotContains(page, self.company.name)
-        self.assertNotContains(page, 'Workspace preview roles')
-        data = dict(service='hotel', city='Paris', adults_0=3, username=self.owner.username,
-                    start='2030-05-01', end='2030-05-04', birth_0='1990-02-01',
-                    password='invalid', passport='PRIVATE')
-        failed = self.client.post(login, data)
-        self.assertContains(failed, 'data-prompt')
-        self.assertContains(failed, 'data-prefill name="city" value="Paris"')
-        self.assertNotContains(failed, 'PRIVATE')
+    def test_login_is_private_even_after_invalid_credentials(self, search):
+        for url in ('/', '/login/', '/home/', '/services/hotel/', '/support/', '/employees/'):
+            page = self.client.get(url, follow=True)
+            self.assertContains(page, 'id="access-form"')
+            for marker in ('landing-search', 'work-tabs', 'Open workspace', 'Business travel', 'app.js', self.company.name):
+                self.assertNotContains(page, marker)
+        data = dict(service='hotel', city='Paris', username=self.owner.username, password='invalid')
+        failed = self.client.post('/login/', data)
+        self.assertContains(failed, 'id="access-form"')
+        self.assertNotContains(failed, 'Paris')
         data['password'] = 'TestPass!234'
-        result = self.client.post(login, data)
-        self.assertRedirects(result, '/services/hotel/?city=Paris&start=2030-05-01&end=2030-05-04&adults_0=3')
-        self.assertNotIn('password', result.url)
-        self.assertNotIn('birth_0', result.url)
-        self.assertContains(self.client.get(result.url), 'value="Paris"')
+        self.assertRedirects(self.client.post('/login/', data), '/')
+        self.assertContains(self.client.get('/home/'), 'landing-search')
+        self.client.post('/logout/')
+        self.assertRedirects(self.client.get('/home/'), '/login/?next=/home/')
         search.assert_not_called()
 
     def test_no_public_or_requester_service_access(self):

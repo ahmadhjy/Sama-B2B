@@ -16,9 +16,9 @@
   {% if request.user.is_authenticated %}<link rel="stylesheet" href="{% static 'corporate/workspace.css' %}">{% endif %}
   <script defer src="{% static 'app.js' %}?v=20261215"></script>
   <script defer src="{% static 'corporate/language.js' %}"></script>
-  <script defer src="{% static 'corporate/portal.js' %}?v=20261215"></script>
+  <script defer src="{% static 'corporate/portal.js' %}?v=20261217"></script>
 </head>
-<body class="{% if request.user.is_authenticated %}has-workspace{% else %}landing{% endif %}">
+<body class="{% if request.user.is_authenticated %}has-workspace{% if request.resolver_match.url_name == 'workspace_home' %} landing{% endif %}{% else %}landing{% endif %}">
 <a class="skip" href="#main-content" data-i18n>Skip to content</a>
 <header class="masthead">
   <div class="shell nav">

@@ -22,7 +22,6 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST, require_GET
 from . import workflow
-from .workspace import search_preferences, search_url
 from . import providers, service_credits
 from . import concierge
 from . import hotel_search, offer_search, hotel_intake
@@ -48,10 +47,6 @@ def sign_in(request):
         next_url=''
     if request.user.is_authenticated: return redirect(next_url or 'dashboard')
     form=LoginForm(request.POST or None)
-    service = request.POST.get('service')
-    prefill = {}
-    if service in ('hotel', 'esim', 'insurance'):
-        prefill = dict(search_preferences(service, request.POST), service=service)
     if request.method=='POST' and form.is_valid():
         username=form.cleaned_data['username']
         permitted=allow_attempt('login:'+username.lower(),15) and allow_attempt('ip:'+request.META.get('REMOTE_ADDR',''),100)
@@ -63,16 +58,21 @@ def sign_in(request):
                 if user:
                     login(request,user)
                     Audit.objects.create(actor=user,action='login',target=user.username)
-                    if prefill and service_credits.allowed(user):
-                        return redirect(search_url(service, prefill))
                     return redirect(next_url or 'dashboard')
                 form.add_error(None,'The account number or user ID and password do not match.')
             except AccountingUnavailable as exc:
                 form.add_error(None,str(exc))
+    return render(request,'portal/login.html',{'form':form,'next_url':next_url})
+
+
+@login_required
+@require_GET
+def workspace_home(request):
+    if not service_credits.allowed(request.user):
+        raise PermissionDenied
     from .service_forms import COUNTRIES
-    return render(request,'portal/login.html',{'form':form,'next_url':next_url, 'countries': COUNTRIES,
-                  'prompt_login': bool(form.errors or next_url and next_url != '/'), 'prefill': prefill,
-                  'today': timezone.localdate()})
+    return render(request, 'portal/workspace_home.html', {
+        'countries': COUNTRIES, 'today': timezone.localdate(), 'page_title': 'Home'})
 
 @require_POST
 def sign_out(request):

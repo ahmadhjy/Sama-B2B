@@ -2,6 +2,7 @@ from django.urls import path
 from . import views
 from . import client_views, service_views, workspace
 urlpatterns = [
+    path('home/', views.workspace_home, name='workspace_home'),
     path('support/', workspace.support, name='support'),
     path('support/<uuid:case_id>/', workspace.respond, name='support_respond'),
     path('employees/', workspace.employees, name='employees'),

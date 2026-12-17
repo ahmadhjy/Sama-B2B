@@ -58,6 +58,7 @@ def navigation(request):
             tab('Operations', 'operations')
     else:
         if allowed(user):
+            tab('Home', 'workspace_home')
             tab('Travel Search', 'dashboard', 'service_catalog', 'hotel_detail', 'hotel_terms', 'service_checkout')
         elif user.role != User.Role.ACCOUNTANT or not ai_requests_coming_soon(user):
             tab('Home', 'dashboard')

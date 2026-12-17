@@ -1,116 +1,27 @@
-{% extends 'base.html' %}
-{% load static %}
-{% block public %}
-<main id="main-content">
-
-<section class="hero" aria-label="Corporate travel highlights">
-<div class="hero-scenes" aria-hidden="true"><span data-active></span><span></span><span></span></div>
-<div class="shell hero-inner">
-<p class="eyebrow"><i></i> CORPORATE TRAVEL &amp; EXPENSE</p>
-<h1>Business travel,<br><em>effortlessly governed.</em></h1>
-<p class="lede">Manage corporate stays, eSIM and travel insurance alongside traveler profiles, company credits and monthly statements.</p>
-<div class="actions"><a class="primary hero-link" href="#search">Search travel</a>
-<button class="pill" data-login type="button">Explore the workspace</button></div>
-<p class="hero-note">FLIGHTS · CORPORATE STAYS · TRAVEL SERVICES</p></div></section>
-
-<section id="search" class="shell search-shell" aria-labelledby="search-title">
-  <div class="search-desk">
-    <div class="desk-intro"><div><p class="eyebrow"><i></i> TRAVEL SEARCH</p><h2 id="search-title">Where to?</h2></div><span class="memory-tag">Flights · Hotels · Transfers · eSIM · Insurance</span></div>
-    {% include 'portal/search_tabs.html' with public_search=True kind='hotel' %}
-    <div id="search-pane">
-      <form class="search-form" id="landing-search" action="#sign-in">
-        <label class="field wide" data-for="hotel"><span>Destination</span><input type="search" name="city" placeholder="e.g. Dubai" required maxlength="100"></label>
-        <label class="field wide" data-for="esim insurance" hidden><span>Destination country</span>
-          <select name="destination" disabled required><option value="">Choose a country</option>{% for code, country in countries %}<option value="{{ code }}">{{ country }}</option>{% endfor %}</select>
-        </label>
-        <label class="field wide" data-for="insurance" hidden><span>Country of residence</span>
-          <select name="residence" disabled required><option value="">Choose a country</option>{% for code, country in countries %}<option value="{{ code }}">{{ country }}</option>{% endfor %}</select>
-        </label>
-        <label class="field" data-for="hotel insurance"><span data-stay-date>Check-in</span><input type="date" name="start" min="{{ today|date:'Y-m-d' }}" required></label>
-        <label class="field" data-for="hotel insurance"><span data-stay-date>Check-out</span><input type="date" name="end" min="{{ today|date:'Y-m-d' }}" required></label>
-        <label class="field compact" data-for="hotel"><span>Adults</span><input type="number" name="adults_0" min="1" max="9" value="2" required></label>
-        <label class="field compact" data-for="insurance" hidden><span>Travelers</span><input type="number" name="count" min="1" max="20" value="1" disabled required></label>
-        <label class="field" data-for="esim" hidden><span>Sort plans</span><select name="sort_by" disabled><option value="price_asc">Lowest price</option><option value="price_desc">Highest price</option></select></label>
-        <button class="primary" type="submit">Search</button>
-      </form>
-      <p class="search-note">Sign in with an owner or HR account to check live offers.</p>
-    </div>
-  </div>
-</section>
-
-<section id="tools" class="shell section">
-<div class="section-head">
-<div>
-<p class="eyebrow"><i></i> YOUR TRAVEL DESK</p>
-<h2>The essentials, together.</h2></div>
-<p>Explore travel services, profiles, permissions and support.</p></div>
-
-<div class="service-grid">
-
-<button class="tile" data-search="hotel"><span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M3 19v-8m18 8v-5a2 2 0 0 0-2-2H3m0 5h18M6 12V8h5v4"/></svg></span><span class="tile-end">Explore</span>
-<strong>Hotels</strong><span>Explore properties, compare rooms and review rate conditions.</span></button>
-
-<button class="tile" data-search="esim"><span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M11 18h2M12 7l-2 4h4l-2 4"/></svg></span><span class="tile-end">Explore</span>
-<strong>Travel eSIM</strong><span>Find plan options for your destination and data needs.</span></button>
-
-<button class="tile" data-search="insurance"><span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="m12 22 4-3a8 8 0 0 0 3-6V5l-7-3-7 3v8a8 8 0 0 0 3 6zM9 12l2 2 4-5"/></svg></span><span class="tile-end">Explore</span>
-<strong>Travel insurance</strong><span>Understand what to compare before choosing cover.</span></button>
-
-<button class="tile" data-login><span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></svg></span><span class="tile-end">Build</span>
-<strong>Employee profiles</strong><span>Keep contact and travel documents together in your company workspace.</span></button></div>
-
-<div class="workspace">
-<div>
-<p class="eyebrow"><i></i> COMPANY WORKSPACE</p>
-<h2>See the whole trip.</h2>
-<p>Company credits, monthly statements and team roles in one workspace.</p>
-<button class="pill" data-login>Open workspace</button></div>
-<div class="route" aria-hidden="true"><svg viewBox="0 0 480 260"><defs><linearGradient id="route"><stop stop-color="#79ebdc" stop-opacity=".3"/><stop offset=".5" stop-color="#ace7ff"/><stop offset="1" stop-color="#bca8ff" stop-opacity=".6"/></linearGradient></defs><path d="M62 188C160 42 305 26 419 105M62 188C186 70 296 217 419 105" stroke="url(#route)" fill="none" stroke-width="2"/><path d="M44 200C167 51 285 44 438 116" stroke="#b7b5fa" opacity=".35" fill="none" stroke-dasharray="3 8"/><circle cx="62" cy="188" r="4" fill="#abfff0"/><circle cx="419" cy="105" r="4" fill="#d5c5ff"/><text x="55" y="220">BEY</text><text x="355" y="83">DXB · RUH</text></svg></div></div></section>
-
-<section class="shell section journal" id="field-notes">
-<div class="section-head">
-<div>
-<p class="eyebrow"><i></i> FIELD NOTES</p>
-<h2>Leave less to chance.</h2></div>
-<p>Three small habits that make a business trip smoother.</p></div>
-<div class="notes">
-<details>
-<summary>Check the commute to your meeting</summary>
-<p>Check the actual door-to-door journey at the time you need to travel. A hotel that looks close on the map can still cost you an hour in traffic.</p></details>
-<details>
-<summary>Set up connectivity before departure</summary>
-<p>Confirm phone compatibility and unlock status, then check when your plan starts. Some plans activate at installation; others start when they connect abroad.</p></details>
-<details>
-<summary>Give the itinerary a change plan</summary>
-<p>Keep the cancellation deadline, the local time zone, the organizer’s contact, and a backup arrival option in the same trip brief.</p></details></div></section>
-
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sign in · HelloSama</title>
+  <link rel="icon" href="{% static 'corporate/mark.svg' %}">
+  <link rel="stylesheet" href="{% static 'corporate/signin.css' %}">
+  <script defer src="{% static 'corporate/signin.js' %}"></script>
+</head>
+<body>
+<main aria-labelledby="title">
+  <header><img src="{% static 'corporate/mark.svg' %}" width="32" height="32" alt="">HelloSama
+    <select id="language" aria-label="Language"><option value="en">EN</option><option value="ar">AR</option><option value="fr">FR</option><option value="es">ES</option></select>
+  </header>
+  <h1 id="title">Welcome back</h1>
+  <form method="post" id="access-form">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ next_url }}">
+    {{ form.non_field_errors }}
+    {% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+    <button type="submit">Sign in</button>
+  </form>
+  <footer><span>Need help signing in?</span> <a href="mailto:info@hellosama.com">info@hellosama.com</a></footer>
 </main>
-<section id="sign-in" class="access-panel" {% if prompt_login %}data-prompt{% endif %} aria-label="Sign in">
-<button type="button" class="theme-toggle close-login" data-close aria-label="Close" hidden>×</button>
-
-<div class="portal-identities" aria-label="Travel services">
-<button type="button" data-portal-choice="agency" aria-pressed="false"><img src="{% static 'brand/portals/travel-agency.jpg' %}" alt="" width="92" height="64">
-<small>Travel agency portal</small></button>
-<button type="button" class="selected" data-portal-choice="corporate" aria-pressed="true"><img src="{% static 'brand/portals/corporate.jpg' %}" alt="" width="92" height="64">
-<small>Corporate portal</small></button>
-<button type="button" data-portal-choice="organisation" aria-pressed="false"><img src="{% static 'brand/portals/organisation.jpg' %}" alt="" width="92" height="64">
-<small>Organisation portal</small></button></div>
-
-<div id="portal-unavailable-note" class="inline-notice" role="status" hidden>This portal is no longer available.</div>
-<noscript>
-<p class="inline-notice">The travel agency and organisation portals are no longer available. Use the corporate sign-in below.</p></noscript>
-<div id="corporate-signin"><span class="eyebrow">WELCOME BACK</span>
-<h2 id="access-title">Sign in to HelloSama</h2>
-<p class="muted">Your travel, approvals and accounts in one place.</p>
-<form method="post" id="access-form">{% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
-{% for name, value in prefill.items %}<input type="hidden" data-prefill name="{{ name }}" value="{{ value }}">{% endfor %}
-{{ form.non_field_errors }}{% for field in form %}
-<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
-<button class="primary full" type="submit">Secure sign in <span>→</span></button></form>
-
-<div class="login-note">
-<strong>Which login should I use?</strong>
-<p><b>Company owners:</b> your accounting client code.<br><b>Team members and Sama staff:</b> your individual user ID.</p></div>
-<p class="muted small">Forgot your password? Contact your administrator or <a href="mailto:info@hellosama.com">info@hellosama.com</a>.</p></div>
-</section>
-{% endblock %}
+</body>
+</html>

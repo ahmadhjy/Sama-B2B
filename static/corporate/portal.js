@@ -86,50 +86,11 @@
     }
   });
 
-  const sign = one('#sign-in');
   const search = one('#landing-search');
-  let login, active = one('[data-category][aria-current]')?.dataset.category;
-  if (sign && typeof HTMLDialogElement !== 'undefined') {
-    login = document.createElement('dialog');
-    login.className = 'login-modal';
-    login.setAttribute('aria-label', 'Sign in to HelloSama');
-    sign.before(login);
-    login.append(sign);
-    one('[data-close]', login).hidden = false;
-    const form = one('#access-form');
-    login.addEventListener('close', () => {
-      all('[data-prefill]', form).forEach(node => node.remove());
-    });
-    function openLogin(values = null) {
-      closeMenus();
-      if (values) {
-        all('[data-prefill]', form).forEach(node => node.remove());
-        values.set('service', active);
-        for (const [name, value] of values) {
-          const input = document.createElement('input');
-          input.type = 'hidden';
-          input.name = name;
-          input.value = value;
-          input.dataset.prefill = '';
-          form.append(input);
-        }
-      }
-      one('[data-portal-choice=corporate]').click();
-      login.showModal();
-      one('#id_username').focus();
-    }
-    for (const link of all('[data-login]')) link.addEventListener('click', event => {
-      event.preventDefault();
-      openLogin();
-    });
-    search.addEventListener('submit', event => {
-      event.preventDefault();
-      openLogin(new FormData(search));
-    });
-    if (sign.hasAttribute('data-prompt') || location.hash === '#sign-in') openLogin();
-  }
+  let active = one('[data-category][aria-current]')?.dataset.category;
   for (const button of all('[data-close]')) button.addEventListener('click', () => button.closest('dialog').close());
-  for (const dialog of [login, drawer]) dialog?.addEventListener('click', e => {
+  const dialog = drawer;
+  dialog?.addEventListener('click', e => {
     if (e.target !== dialog) return;
     const box = dialog.getBoundingClientRect();
     if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) dialog.close();
@@ -231,6 +192,7 @@
     one('#search-pane').hidden = upcoming;
     for (const section of all('.stay-results, .service-results, .stay-explore, .travel-catalog .pagination')) section.hidden = upcoming;
     if (!search || upcoming) return;
+    search.action = tab.href;
     for (const label of all('[data-for]', search)) {
       label.hidden = !label.dataset.for.split(' ').includes(active);
       one('input,select', label).disabled = label.hidden;
