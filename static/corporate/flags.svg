@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="en" viewBox="0 0 22 15">
+    <path fill="#17346b" d="M0 0h22v15H0z"/>
+    <path stroke="#fff" stroke-width="3.6" d="m0 0 22 15m0-15L0 15"/>
+    <path stroke="#c5223a" stroke-width="1.45" d="M0 .5 10 7m2 1 10 6.5m0-14L12 7m-2 1L0 14.5"/>
+    <path stroke="#fff" stroke-width="4.8" d="M11 0v15M0 7.5h22"/>
+    <path stroke="#c5223a" stroke-width="2.8" d="M11 0v15M0 7.5h22"/>
+  </symbol>
+  <symbol id="ar" viewBox="0 0 22 15">
+    <path fill="#fff" d="M0 0h22v15H0z"/>
+    <path fill="#00843d" d="M0 0h22v5H0z"/>
+    <path fill="#131313" d="M0 10h22v5H0z"/>
+    <path fill="#e32636" d="M0 0h5.6v15H0z"/>
+  </symbol>
+  <symbol id="fr" viewBox="0 0 22 15">
+    <path fill="#fff" d="M0 0h22v15H0z"/>
+    <path fill="#1a3f96" d="M0 0h7.33v15H0z"/>
+    <path fill="#e33d4c" d="M14.67 0H22v15h-7.33z"/>
+  </symbol>
+  <symbol id="es" viewBox="0 0 22 15">
+    <path fill="#b7192f" d="M0 0h22v15H0z"/>
+    <path fill="#ffce48" d="M0 3.75h22v7.5H0z"/>
+    <path fill="#b7192f" d="M5.3 6h3.1v2.2c0 1.1-1.1 1.8-1.55 1.8s-1.55-.7-1.55-1.8zm.2-.7h2.7v.45H5.5z"/>
+    <path stroke="#ffce48" stroke-width=".45" d="M6.85 6.3v2.7M5.65 7.7h2.4"/>
+  </symbol>
+</svg>

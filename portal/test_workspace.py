@@ -54,6 +54,14 @@ class WorkspaceTests(TestCase):
         self.assertRedirects(self.client.get('/home/'), '/login/?next=/home/')
         search.assert_not_called()
 
+    def test_login_remember_device(self):
+        for choice in ('', 'yes'):
+            self.client.logout()
+            response = self.client.post('/login/', {
+                'username': self.owner.username, 'password': 'TestPass!234', 'remember': choice})
+            self.assertRedirects(response, '/', fetch_redirect_response=False)
+            self.assertEqual(self.client.session.get_expire_at_browser_close(), not choice)
+
     def test_no_public_or_requester_service_access(self):
         url = reverse('service_catalog', args=['hotel'])
         self.assertRedirects(self.client.get(url), '/login/?next=' + url)

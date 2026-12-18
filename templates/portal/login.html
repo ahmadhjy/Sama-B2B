@@ -6,22 +6,61 @@
   <meta name="robots" content="noindex">
   <title>Sign in · HelloSama</title>
   <link rel="icon" href="{% static 'corporate/mark.svg' %}">
-  <link rel="stylesheet" href="{% static 'corporate/signin.css' %}">
-  <script defer src="{% static 'corporate/signin.js' %}"></script>
+  <meta name="theme-color" content="#0b1120">
+  <script src="{% static 'corporate/appearance.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'corporate/design.css' %}">
+  <link rel="stylesheet" href="{% static 'corporate/signin.css' %}?v=20261218">
+  <script defer src="{% static 'corporate/signin.js' %}?v=20261218"></script>
 </head>
 <body>
-<main aria-labelledby="title">
-  <header><img src="{% static 'corporate/mark.svg' %}" width="32" height="32" alt="">HelloSama
-    <select id="language" aria-label="Language"><option value="en">EN</option><option value="ar">AR</option><option value="fr">FR</option><option value="es">ES</option></select>
-  </header>
-  <h1 id="title">Welcome back</h1>
-  <form method="post" id="access-form">{% csrf_token %}
-    <input type="hidden" name="next" value="{{ next_url }}">
-    {{ form.non_field_errors }}
-    {% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
-    <button type="submit">Sign in</button>
-  </form>
-  <footer><span>Need help signing in?</span> <a href="mailto:info@hellosama.com">info@hellosama.com</a></footer>
+<header class="masthead"><div class="shell nav">
+  <div class="wordmark"><img src="{% static 'corporate/mark.svg' %}" alt=""><div class="brand-lockup">HelloSama<small>Unified Travel &amp; Operations Platform</small></div></div>
+  <div class="nav-actions">
+    <div class="language-control">
+      <button class="theme-toggle language-trigger" id="language-trigger" aria-label="Language" aria-controls="language-options" aria-expanded="false"><svg aria-hidden="true" width="22" height="15" viewBox="0 0 22 15"><use href="{% static 'corporate/flags.svg' %}#en"></use></svg></button>
+      <div id="language-options" role="group" aria-label="Language" hidden>
+        <button type="button" data-language="en" aria-label="English"><svg width="22" height="15" viewBox="0 0 22 15"><use href="{% static 'corporate/flags.svg' %}#en"></use></svg></button>
+        <button type="button" data-language="ar" aria-label="العربية"><svg width="22" height="15" viewBox="0 0 22 15"><use href="{% static 'corporate/flags.svg' %}#ar"></use></svg></button>
+        <button type="button" data-language="fr" aria-label="Français"><svg width="22" height="15" viewBox="0 0 22 15"><use href="{% static 'corporate/flags.svg' %}#fr"></use></svg></button>
+        <button type="button" data-language="es" aria-label="Español"><svg width="22" height="15" viewBox="0 0 22 15"><use href="{% static 'corporate/flags.svg' %}#es"></use></svg></button>
+      </div>
+    </div>
+    <button class="theme-toggle" id="theme-trigger" aria-label="Change appearance"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path/></svg></button>
+  </div>
+</div></header>
+<main id="portal-entry" aria-labelledby="portal-title">
+<div class="portal-shell">
+  <div id="portal-tabs" role="tablist" aria-label="HelloSama portals">
+    <button type="button" class="portal-tab" id="tab-agency" role="tab" aria-controls="portal-card" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 3.2c1-1 2.5-1.4 3.3-.6s.4 2.3-.6 3.3l-4.6 4.6 2.1 7.3-1.8 1.8-3.6-5.4-3.8 3.6.4 2.8-1.5 1.5-2.1-3.7-3.7-2.1 1.5-1.5 2.8.4 3.6-3.8-5.4-3.6 1.8-1.8 7.3 2.1 4.3-4.9Z"/></svg><span>Travel Agency Portal</span></button>
+    <button type="button" class="portal-tab" id="tab-corporate" role="tab" aria-controls="portal-card" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 21h19M5 21V7.5L14 3v18M14 10h5v11M8.5 9.5h2M8.5 13h2M8.5 16.5h2m6.2-3h1m-1 3h1"/></svg><span>Corporate Portal</span></button>
+    <button type="button" class="portal-tab" id="tab-organisation" role="tab" aria-controls="portal-card" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.2 8.3a5.2 5.2 0 1 1-10.4 0 5.2 5.2 0 0 1 10.4 0ZM6.8 8.3h10.4M12 3.1c-2.3 2.3-2.3 8.1 0 10.4m0-10.4c2.3 2.3 2.3 8.1 0 10.4M3.1 12.4v3.2l4.3 4.9h3v-2L7 15.2m13.9-2.8v3.2l-4.3 4.9h-3v-2l3.4-3.3"/></svg><span>Organisation Portal</span></button>
+  </div>
+  <section id="portal-card" class="portal-card" role="tabpanel" aria-labelledby="tab-corporate">
+    <p class="eyebrow portal-eyebrow">HELLOSAMA PORTAL <span aria-hidden="true">/</span> <span id="portal-access">CORPORATE ACCESS</span></p>
+    <h1 id="portal-title">Sign in to Corporate Portal</h1>
+    <p id="unavailable" class="portal-entry-note" hidden>This portal is no longer available.</p>
+    <div id="corporate">
+      <p class="portal-preview">Use your company account number or your individual user ID.</p>
+      <form method="post" id="access-form" class="portal-form">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <label class="portal-field" for="id_username"><span>Corporate ID / Employee ID</span>{{ form.username }}</label>
+        <label class="portal-field" for="id_password">Password</label>
+        <div class="portal-password portal-field">{{ form.password }}
+          <button type="button" class="portal-toggle" id="portal-toggle" aria-controls="id_password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Zm10-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg><span>Show</span></button>
+        </div>
+        <div class="portal-options">
+          <label class="portal-remember"><input type="checkbox" name="remember" value="yes" {% if request.POST.remember == 'yes' %}checked{% endif %}><span>Remember me on this device</span></label>
+          <a class="portal-text-btn" href="mailto:info@hellosama.com?subject=HelloSama%20password%20assistance">Forgot Password?</a>
+        </div>
+        {% if form.errors %}<div role="alert" class="portal-error">{{ form.non_field_errors }}{{ form.username.errors }}{{ form.password.errors }}</div>{% endif %}
+        <button class="portal-submit" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zm7 5v2"/></svg><span>Corporate Secure Login</span></button>
+      </form>
+      <div class="portal-context">Access your company’s unified travel, approval, and operations suite.</div>
+      <p class="portal-request-link"><span>New to HelloSama?</span> <a class="portal-text-btn" href="mailto:info@hellosama.com?subject=Request%20Corporate%20Access">Request Corporate Access</a></p>
+      <details class="portal-samples"><summary>Sign-in help</summary><p>Company owners use their accounting client code. Team members and Sama staff use their individual user ID.</p><a href="mailto:info@hellosama.com">info@hellosama.com</a></details>
+    </div>
+  </section>
+</div>
 </main>
 </body>
 </html>

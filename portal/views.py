@@ -47,6 +47,7 @@ def sign_in(request):
         next_url=''
     if request.user.is_authenticated: return redirect(next_url or 'dashboard')
     form=LoginForm(request.POST or None)
+    form.fields['username'].widget.attrs.update(placeholder='nama.admin', autocapitalize='none', spellcheck='false')
     if request.method=='POST' and form.is_valid():
         username=form.cleaned_data['username']
         permitted=allow_attempt('login:'+username.lower(),15) and allow_attempt('ip:'+request.META.get('REMOTE_ADDR',''),100)
@@ -57,6 +58,7 @@ def sign_in(request):
                 user=authenticate(request,**form.cleaned_data)
                 if user:
                     login(request,user)
+                    request.session.set_expiry(None if request.POST.get('remember') == 'yes' else 0)
                     Audit.objects.create(actor=user,action='login',target=user.username)
                     return redirect(next_url or 'dashboard')
                 form.add_error(None,'The account number or user ID and password do not match.')
